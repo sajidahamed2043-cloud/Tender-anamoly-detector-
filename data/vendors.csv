@@ -1,0 +1,121 @@
+vendor_id,name,registration_class,district,participation_count
+VND-0001,"Rodriguez, Figueroa and Sanchez",Class C,South District,29
+VND-0002,Doyle Ltd,Class B,Central District,13
+VND-0003,"Mcclain, Miller and Henderson",Class D,North District,11
+VND-0004,Davis and Sons,Class C,Metro District,26
+VND-0005,"Guzman, Hoffman and Baldwin",Class A,Metro District,29
+VND-0006,"Gardner, Robinson and Lawrence",Class D,North District,27
+VND-0007,Blake and Sons,Class C,River Valley,33
+VND-0008,"Henderson, Ramirez and Lewis",Class C,West District,26
+VND-0009,Garcia-James,Class A,River Valley,13
+VND-0010,Abbott-Munoz,Class B,North District,34
+VND-0011,Blair PLC,Class B,South District,31
+VND-0012,Dudley Group,Class D,West District,31
+VND-0013,Arnold Ltd,Class C,South District,28
+VND-0014,"Mcclure, Ward and Lee",Class C,East District,51
+VND-0015,Williams and Sons,Class B,Metro District,28
+VND-0016,Galloway-Wyatt,Class B,South District,27
+VND-0017,James Group,Class C,Metro District,29
+VND-0018,"Flowers, Martin and Kelly",Class A,North District,36
+VND-0019,"Adams, Zuniga and Wong",Class C,South District,20
+VND-0020,"Reid, Ferguson and Sanchez",Class C,Central District,23
+VND-0021,Gray-Mayo,Class C,River Valley,29
+VND-0022,"Watts, Robinson and Nguyen",Class B,South District,38
+VND-0023,Perez Inc,Class D,East District,24
+VND-0024,Morales-Jones,Class D,Highland,13
+VND-0025,"Walter, Edwards and Rios",Class C,Highland,26
+VND-0026,Wilkerson-Day,Class B,Central District,47
+VND-0027,Baker and Sons,Class B,West District,30
+VND-0028,"Hoffman, Baker and Richards",Class A,East District,23
+VND-0029,"Ross, Robinson and Bright",Class B,Central District,47
+VND-0030,"Snyder, Campos and Callahan",Class C,Central District,29
+VND-0031,Burton Ltd,Class C,East District,27
+VND-0032,Carlson-Cruz,Class D,North District,28
+VND-0033,"Ferrell, Rice and Maddox",Class B,South District,38
+VND-0034,Frazier Inc,Class B,Highland,31
+VND-0035,"Dyer, Potter and Mack",Class B,West District,36
+VND-0036,Rodriguez-Graham,Class B,West District,29
+VND-0037,Smith-Bowen,Class A,West District,42
+VND-0038,"Baker, Mason and White",Class B,River Valley,33
+VND-0039,Harrell LLC,Class B,North District,35
+VND-0040,"Romero, Gonzalez and Brooks",Class C,North District,43
+VND-0041,Ryan PLC,Class B,East District,29
+VND-0042,George Group,Class C,West District,23
+VND-0043,Rodriguez LLC,Class C,Metro District,24
+VND-0044,Allen-Allen,Class B,West District,13
+VND-0045,"Arroyo, Miller and Tucker",Class C,West District,30
+VND-0046,Spence PLC,Class C,Highland,32
+VND-0047,Anderson Group,Class B,South District,25
+VND-0048,"Martin, Rose and Obrien",Class B,Central District,31
+VND-0049,Hickman Ltd,Class C,Central District,13
+VND-0050,"Harris, Collins and Carney",Class A,West District,36
+VND-0051,"Brooks, Lam and Hayes",Class B,River Valley,51
+VND-0052,Walker LLC,Class A,East District,27
+VND-0053,Chapman and Sons,Class C,Highland,24
+VND-0054,"Robinson, Jones and Welch",Class C,East District,13
+VND-0055,Jones Inc,Class C,Central District,11
+VND-0056,Jones-Young,Class C,Central District,11
+VND-0057,"Washington, Ryan and Cummings",Class B,River Valley,34
+VND-0058,"Johnston, Sanchez and Kennedy",Class C,West District,23
+VND-0059,Lee-Davis,Class A,East District,37
+VND-0060,Gomez-Jenkins,Class A,North District,28
+VND-0061,"Brown, Valdez and Lucas",Class C,East District,28
+VND-0062,Powell LLC,Class B,River Valley,31
+VND-0063,Wright and Sons,Class C,North District,35
+VND-0064,"West, Henderson and Ramirez",Class C,Highland,35
+VND-0065,Baxter Inc,Class C,Central District,35
+VND-0066,Morton-Chase,Class C,South District,28
+VND-0067,Williams PLC,Class C,East District,31
+VND-0068,Novak and Sons,Class B,Central District,27
+VND-0069,Russell Group,Class A,East District,32
+VND-0070,Hancock Inc,Class B,North District,18
+VND-0071,Gray Group,Class B,Metro District,23
+VND-0072,House-Glover,Class B,Metro District,37
+VND-0073,Henderson-Bernard,Class D,North District,34
+VND-0074,"Stanley, Tucker and Lee",Class B,East District,24
+VND-0075,Novak PLC,Class A,South District,23
+VND-0076,"Daniels, Adkins and Brown",Class B,Metro District,13
+VND-0077,"Woods, Calhoun and Schmidt",Class B,Metro District,33
+VND-0078,Yu Inc,Class C,Metro District,23
+VND-0079,Jones Inc Infra,Class C,Highland,34
+VND-0080,"Hensley, Powell and David",Class C,River Valley,39
+VND-0081,"Sanchez, Wheeler and Harvey",Class C,East District,27
+VND-0082,Sandoval-Cunningham,Class B,North District,27
+VND-0083,Donovan-Harris,Class C,Central District,26
+VND-0084,"Edwards, Baker and Anderson",Class B,Highland,22
+VND-0085,"Evans, Stewart and Walton",Class A,Highland,20
+VND-0086,Smith PLC,Class A,South District,34
+VND-0087,"Ferrell, Jones and Lewis",Class C,South District,29
+VND-0088,Anderson-Bailey,Class B,North District,31
+VND-0089,Suarez LLC,Class B,South District,22
+VND-0090,Moore-Bass,Class C,Central District,32
+VND-0091,"Turner, Riggs and Roman",Class B,Central District,32
+VND-0092,"Smith, Montoya and Evans",Class C,East District,26
+VND-0093,"Garcia, Humphrey and Baker",Class B,East District,41
+VND-0094,Newton and Sons,Class B,River Valley,24
+VND-0095,Campbell-Clark,Class B,West District,26
+VND-0096,Harris-Walters,Class C,River Valley,16
+VND-0097,Wagner-King,Class B,Highland,28
+VND-0098,Davis Group,Class A,East District,28
+VND-0099,Williams-Cook,Class A,South District,25
+VND-0100,Walsh LLC,Class D,Highland,30
+VND-0101,Figueroa PLC,Class D,Metro District,27
+VND-0102,"Patterson, Smith and Jones",Class C,East District,28
+VND-0103,"Mckee, Gardner and Davenport",Class B,Central District,42
+VND-0104,"Tran, Jordan and Williams",Class D,Central District,25
+VND-0105,Nolan-Flynn,Class C,Highland,25
+VND-0106,Nolan and Sons,Class C,East District,46
+VND-0107,"Wright, Garcia and Deleon",Class B,Highland,27
+VND-0108,Dickson-Brady,Class B,Highland,13
+VND-0109,Hancock and Sons,Class A,South District,30
+VND-0110,Johnson-Doyle,Class D,South District,36
+VND-0111,Patton-Jenkins,Class B,Central District,25
+VND-0112,"Shields, Cochran and Adams",Class B,North District,32
+VND-0113,"Rodriguez, Brennan and Garrison",Class B,East District,44
+VND-0114,Gonzalez Group,Class C,West District,20
+VND-0115,Torres-Pope,Class B,Highland,33
+VND-0116,Walker Ltd,Class D,Highland,31
+VND-0117,Ross LLC,Class C,South District,24
+VND-0118,Rasmussen LLC,Class C,Highland,34
+VND-0119,May-Ross,Class B,North District,34
+VND-0120,"Rivera, Johnson and Wiley",Class C,Metro District,26

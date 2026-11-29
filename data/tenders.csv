@@ -1,0 +1,651 @@
+tender_id,department,category,estimated_cost,published_date,closing_date,district
+TND-0001,Irrigation & Flood Control,drainage,6110000.0,2023-09-08,2023-09-28,River Valley
+TND-0002,Irrigation & Flood Control,buildings,15687000.0,2025-03-03,2025-03-19,Highland
+TND-0003,Public Works Department,buildings,12762000.0,2025-03-11,2025-04-18,River Valley
+TND-0004,Municipal Corporation,roads,6463000.0,2023-05-22,2023-06-08,River Valley
+TND-0005,Public Works Department,buildings,37068000.0,2024-12-27,2025-02-02,Central District
+TND-0006,State Highway Authority,drainage,8622000.0,2024-01-12,2024-02-02,East District
+TND-0007,Urban Infrastructure Board,roads,18022000.0,2023-10-31,2023-11-26,South District
+TND-0008,Municipal Corporation,drainage,953000.0,2024-11-24,2024-12-21,West District
+TND-0009,Public Works Department,buildings,5687000.0,2024-10-13,2024-11-21,West District
+TND-0010,Public Works Department,buildings,9901000.0,2023-08-25,2023-09-22,West District
+TND-0011,State Highway Authority,roads,9060000.0,2025-08-08,2025-09-01,South District
+TND-0012,Rural Development Authority,drainage,5977000.0,2024-10-17,2024-11-13,South District
+TND-0013,Urban Infrastructure Board,roads,6257000.0,2023-03-26,2023-05-07,River Valley
+TND-0014,Public Works Department,drainage,799000.0,2025-08-12,2025-09-05,South District
+TND-0015,State Highway Authority,drainage,3611000.0,2023-02-25,2023-03-13,North District
+TND-0016,Irrigation & Flood Control,drainage,3567000.0,2024-01-12,2024-02-17,West District
+TND-0017,Urban Infrastructure Board,roads,7166000.0,2025-04-24,2025-06-07,Central District
+TND-0018,Public Works Department,roads,3252000.0,2024-01-31,2024-02-14,South District
+TND-0019,State Highway Authority,roads,4352000.0,2025-10-27,2025-11-11,South District
+TND-0020,Municipal Corporation,roads,4189000.0,2025-12-02,2026-01-04,Central District
+TND-0021,Rural Development Authority,roads,3368000.0,2024-11-08,2024-12-14,Central District
+TND-0022,Municipal Corporation,buildings,27046000.0,2025-05-04,2025-06-12,River Valley
+TND-0023,Municipal Corporation,roads,11405000.0,2023-12-07,2023-12-28,Metro District
+TND-0024,Irrigation & Flood Control,buildings,2398000.0,2023-05-20,2023-06-27,West District
+TND-0025,Irrigation & Flood Control,buildings,6981000.0,2023-05-21,2023-06-12,East District
+TND-0026,Public Works Department,drainage,2340000.0,2025-11-02,2025-12-17,South District
+TND-0027,Public Works Department,buildings,9016000.0,2023-05-27,2023-06-12,East District
+TND-0028,Irrigation & Flood Control,drainage,675000.0,2023-04-24,2023-05-28,Metro District
+TND-0029,State Highway Authority,roads,2029000.0,2025-11-18,2025-12-18,West District
+TND-0030,State Highway Authority,roads,1552000.0,2024-06-25,2024-08-04,West District
+TND-0031,Public Works Department,roads,4347000.0,2025-10-12,2025-11-08,Central District
+TND-0032,Irrigation & Flood Control,drainage,615000.0,2023-12-18,2024-01-28,North District
+TND-0033,Urban Infrastructure Board,drainage,4038000.0,2024-02-28,2024-03-31,North District
+TND-0034,Irrigation & Flood Control,buildings,20988000.0,2024-06-08,2024-06-25,Central District
+TND-0035,State Highway Authority,drainage,576000.0,2025-11-27,2025-12-15,North District
+TND-0036,Municipal Corporation,roads,5667000.0,2025-05-25,2025-07-09,East District
+TND-0037,State Highway Authority,roads,3209000.0,2024-12-15,2025-01-29,South District
+TND-0038,State Highway Authority,roads,16417000.0,2024-07-25,2024-09-03,North District
+TND-0039,Urban Infrastructure Board,drainage,2867000.0,2025-05-29,2025-06-15,Highland
+TND-0040,Rural Development Authority,buildings,2986000.0,2023-09-21,2023-10-06,North District
+TND-0041,Public Works Department,buildings,2131000.0,2025-07-31,2025-08-28,Highland
+TND-0042,State Highway Authority,drainage,534000.0,2024-12-20,2025-01-07,River Valley
+TND-0043,Urban Infrastructure Board,drainage,3145000.0,2024-10-02,2024-11-10,River Valley
+TND-0044,Rural Development Authority,roads,1880000.0,2023-04-10,2023-04-29,Highland
+TND-0045,Municipal Corporation,buildings,7043000.0,2025-07-31,2025-09-04,East District
+TND-0046,Urban Infrastructure Board,roads,5533000.0,2024-04-26,2024-05-27,East District
+TND-0047,State Highway Authority,drainage,861000.0,2025-07-26,2025-08-14,Metro District
+TND-0048,Municipal Corporation,roads,18591000.0,2025-10-23,2025-12-06,Metro District
+TND-0049,Municipal Corporation,roads,11100000.0,2025-06-17,2025-07-13,West District
+TND-0050,Public Works Department,buildings,2647000.0,2023-08-28,2023-09-16,West District
+TND-0051,Rural Development Authority,roads,2904000.0,2023-03-18,2023-04-09,West District
+TND-0052,Public Works Department,roads,1561000.0,2023-08-31,2023-09-17,East District
+TND-0053,Rural Development Authority,drainage,3263000.0,2025-04-16,2025-05-16,South District
+TND-0054,Municipal Corporation,roads,18632000.0,2024-09-29,2024-11-09,East District
+TND-0055,Irrigation & Flood Control,buildings,4331000.0,2025-04-27,2025-05-30,East District
+TND-0056,Rural Development Authority,roads,23111000.0,2025-08-12,2025-08-31,East District
+TND-0057,Urban Infrastructure Board,roads,11168000.0,2025-10-21,2025-11-21,East District
+TND-0058,Irrigation & Flood Control,roads,24600000.0,2023-06-03,2023-06-24,Metro District
+TND-0059,State Highway Authority,buildings,19622000.0,2025-12-11,2026-01-08,Metro District
+TND-0060,Municipal Corporation,drainage,537000.0,2025-03-02,2025-04-07,River Valley
+TND-0061,State Highway Authority,drainage,8099000.0,2025-09-16,2025-10-28,Metro District
+TND-0062,Rural Development Authority,drainage,4824000.0,2023-06-29,2023-07-16,West District
+TND-0063,Rural Development Authority,buildings,23976000.0,2024-03-05,2024-03-28,North District
+TND-0064,Irrigation & Flood Control,buildings,33661000.0,2025-10-06,2025-10-27,Central District
+TND-0065,Rural Development Authority,buildings,3689000.0,2025-06-15,2025-07-25,North District
+TND-0066,Urban Infrastructure Board,buildings,32575000.0,2024-04-10,2024-05-23,South District
+TND-0067,Irrigation & Flood Control,buildings,9538000.0,2024-06-16,2024-07-22,South District
+TND-0068,Public Works Department,roads,6165000.0,2025-07-21,2025-08-07,River Valley
+TND-0069,Municipal Corporation,buildings,2295000.0,2025-04-06,2025-04-30,East District
+TND-0070,Urban Infrastructure Board,drainage,7274000.0,2025-12-21,2026-01-16,River Valley
+TND-0071,State Highway Authority,drainage,1847000.0,2024-02-04,2024-02-20,West District
+TND-0072,Urban Infrastructure Board,roads,9139000.0,2023-12-10,2024-01-24,Metro District
+TND-0073,Rural Development Authority,drainage,784000.0,2024-06-29,2024-07-30,West District
+TND-0074,Urban Infrastructure Board,roads,6799000.0,2025-10-30,2025-11-30,West District
+TND-0075,Municipal Corporation,drainage,5758000.0,2023-09-21,2023-10-29,North District
+TND-0076,Irrigation & Flood Control,buildings,2272000.0,2025-11-05,2025-11-28,Highland
+TND-0077,State Highway Authority,drainage,1904000.0,2024-01-14,2024-01-29,South District
+TND-0078,Irrigation & Flood Control,roads,22282000.0,2023-08-14,2023-09-07,River Valley
+TND-0079,Municipal Corporation,buildings,11559000.0,2024-11-03,2024-11-21,South District
+TND-0080,Public Works Department,drainage,1378000.0,2024-06-11,2024-07-13,River Valley
+TND-0081,Irrigation & Flood Control,buildings,11787000.0,2023-11-06,2023-12-17,North District
+TND-0082,Urban Infrastructure Board,buildings,11096000.0,2023-05-09,2023-06-11,Central District
+TND-0083,State Highway Authority,drainage,731000.0,2023-04-09,2023-04-29,East District
+TND-0084,Irrigation & Flood Control,roads,6194000.0,2025-08-23,2025-09-26,Highland
+TND-0085,Rural Development Authority,buildings,3040000.0,2025-08-04,2025-08-28,Highland
+TND-0086,State Highway Authority,roads,2700000.0,2024-03-22,2024-04-30,North District
+TND-0087,Urban Infrastructure Board,roads,7833000.0,2025-02-11,2025-03-17,West District
+TND-0088,Urban Infrastructure Board,roads,6031000.0,2024-06-12,2024-07-03,River Valley
+TND-0089,State Highway Authority,drainage,3895000.0,2024-04-23,2024-05-26,Highland
+TND-0090,Urban Infrastructure Board,drainage,725000.0,2023-09-25,2023-10-25,Central District
+TND-0091,Municipal Corporation,drainage,850000.0,2023-12-18,2024-01-03,North District
+TND-0092,Public Works Department,buildings,29501000.0,2023-08-05,2023-09-15,West District
+TND-0093,Urban Infrastructure Board,roads,16061000.0,2025-11-29,2026-01-10,Highland
+TND-0094,Irrigation & Flood Control,roads,1924000.0,2025-11-28,2026-01-04,South District
+TND-0095,Public Works Department,drainage,6739000.0,2024-04-08,2024-05-22,South District
+TND-0096,Public Works Department,buildings,3140000.0,2024-10-31,2024-12-15,North District
+TND-0097,Public Works Department,buildings,23638000.0,2025-10-10,2025-11-16,South District
+TND-0098,Rural Development Authority,buildings,11941000.0,2025-09-17,2025-10-03,North District
+TND-0099,State Highway Authority,drainage,3317000.0,2024-08-06,2024-09-07,East District
+TND-0100,Rural Development Authority,roads,4859000.0,2024-01-30,2024-03-05,East District
+TND-0101,State Highway Authority,buildings,3667000.0,2025-03-13,2025-04-18,South District
+TND-0102,Rural Development Authority,drainage,6413000.0,2025-05-29,2025-07-04,West District
+TND-0103,State Highway Authority,roads,21838000.0,2024-08-04,2024-08-19,North District
+TND-0104,State Highway Authority,roads,7679000.0,2025-07-19,2025-08-26,North District
+TND-0105,Public Works Department,buildings,8090000.0,2025-08-20,2025-09-09,Highland
+TND-0106,Municipal Corporation,roads,7965000.0,2024-06-08,2024-07-08,River Valley
+TND-0107,Rural Development Authority,buildings,2271000.0,2025-06-05,2025-07-19,River Valley
+TND-0108,Irrigation & Flood Control,drainage,5390000.0,2024-05-15,2024-06-15,River Valley
+TND-0109,Rural Development Authority,drainage,4816000.0,2024-06-05,2024-07-15,South District
+TND-0110,State Highway Authority,roads,2560000.0,2023-11-10,2023-12-24,South District
+TND-0111,Rural Development Authority,roads,2961000.0,2025-10-19,2025-11-10,Central District
+TND-0112,Municipal Corporation,drainage,521000.0,2025-11-29,2025-12-26,River Valley
+TND-0113,State Highway Authority,roads,9437000.0,2025-08-08,2025-08-30,River Valley
+TND-0114,Urban Infrastructure Board,buildings,7409000.0,2023-05-05,2023-05-30,River Valley
+TND-0115,Urban Infrastructure Board,drainage,668000.0,2024-07-08,2024-08-05,River Valley
+TND-0116,Urban Infrastructure Board,buildings,2960000.0,2024-09-14,2024-10-04,Central District
+TND-0117,State Highway Authority,roads,2074000.0,2024-03-02,2024-04-09,North District
+TND-0118,Public Works Department,drainage,680000.0,2024-03-15,2024-04-09,Highland
+TND-0119,Urban Infrastructure Board,buildings,9550000.0,2024-09-08,2024-10-03,West District
+TND-0120,Municipal Corporation,buildings,34420000.0,2025-06-28,2025-08-04,Metro District
+TND-0121,Urban Infrastructure Board,roads,16561000.0,2023-07-05,2023-08-17,West District
+TND-0122,Rural Development Authority,drainage,5589000.0,2023-07-31,2023-09-12,Central District
+TND-0123,Rural Development Authority,roads,2125000.0,2024-11-20,2024-12-14,Metro District
+TND-0124,State Highway Authority,roads,3958000.0,2025-07-17,2025-08-05,River Valley
+TND-0125,Urban Infrastructure Board,roads,7804000.0,2024-01-19,2024-02-06,North District
+TND-0126,State Highway Authority,drainage,5122000.0,2024-04-30,2024-06-03,North District
+TND-0127,Rural Development Authority,roads,1677000.0,2023-11-08,2023-12-06,East District
+TND-0128,Municipal Corporation,buildings,6469000.0,2023-03-26,2023-04-17,Metro District
+TND-0129,Urban Infrastructure Board,drainage,4951000.0,2024-02-09,2024-03-11,Metro District
+TND-0130,Public Works Department,drainage,1082000.0,2025-02-27,2025-04-12,Central District
+TND-0131,Public Works Department,roads,19002000.0,2024-06-29,2024-07-26,South District
+TND-0132,Public Works Department,drainage,1284000.0,2023-12-07,2023-12-21,Metro District
+TND-0133,State Highway Authority,drainage,952000.0,2024-02-09,2024-03-11,Highland
+TND-0134,Municipal Corporation,roads,4227000.0,2024-02-24,2024-04-03,Highland
+TND-0135,Municipal Corporation,drainage,8364000.0,2025-09-24,2025-10-15,Central District
+TND-0136,Urban Infrastructure Board,drainage,1999000.0,2023-07-21,2023-09-02,River Valley
+TND-0137,Urban Infrastructure Board,buildings,10296000.0,2023-01-30,2023-02-27,River Valley
+TND-0138,Irrigation & Flood Control,roads,10466000.0,2024-11-14,2024-12-11,Highland
+TND-0139,State Highway Authority,buildings,28990000.0,2024-11-30,2025-01-12,West District
+TND-0140,Irrigation & Flood Control,drainage,873000.0,2023-06-20,2023-07-04,Highland
+TND-0141,Municipal Corporation,drainage,1896000.0,2023-04-02,2023-04-29,Metro District
+TND-0142,Public Works Department,roads,8418000.0,2025-05-21,2025-07-04,East District
+TND-0143,Public Works Department,buildings,5874000.0,2025-07-23,2025-09-03,East District
+TND-0144,State Highway Authority,drainage,612000.0,2025-09-26,2025-10-17,West District
+TND-0145,State Highway Authority,drainage,6826000.0,2025-05-18,2025-06-16,East District
+TND-0146,State Highway Authority,drainage,5292000.0,2023-02-12,2023-03-21,River Valley
+TND-0147,Public Works Department,roads,23503000.0,2024-05-10,2024-05-30,River Valley
+TND-0148,Public Works Department,roads,2611000.0,2024-08-21,2024-09-11,Metro District
+TND-0149,Urban Infrastructure Board,buildings,5797000.0,2025-10-17,2025-11-13,North District
+TND-0150,State Highway Authority,roads,20094000.0,2025-12-20,2026-01-17,River Valley
+TND-0151,State Highway Authority,roads,4041000.0,2023-04-24,2023-05-12,River Valley
+TND-0152,Irrigation & Flood Control,buildings,10460000.0,2024-01-08,2024-02-01,West District
+TND-0153,Irrigation & Flood Control,drainage,891000.0,2023-01-27,2023-03-05,Central District
+TND-0154,Rural Development Authority,buildings,2447000.0,2024-10-18,2024-11-17,West District
+TND-0155,Irrigation & Flood Control,drainage,4365000.0,2023-09-30,2023-10-25,Central District
+TND-0156,State Highway Authority,drainage,1081000.0,2024-04-15,2024-05-14,East District
+TND-0157,Public Works Department,buildings,6183000.0,2024-02-19,2024-03-11,Highland
+TND-0158,Urban Infrastructure Board,roads,8448000.0,2024-08-06,2024-08-25,Central District
+TND-0159,Public Works Department,roads,11679000.0,2023-03-11,2023-03-29,East District
+TND-0160,Public Works Department,roads,7760000.0,2023-11-27,2024-01-11,East District
+TND-0161,Municipal Corporation,buildings,8296000.0,2023-01-06,2023-02-14,North District
+TND-0162,Municipal Corporation,roads,4960000.0,2023-03-30,2023-05-12,Metro District
+TND-0163,Rural Development Authority,drainage,776000.0,2024-01-03,2024-01-21,River Valley
+TND-0164,State Highway Authority,roads,1644000.0,2023-05-20,2023-06-08,North District
+TND-0165,Rural Development Authority,drainage,1380000.0,2024-07-09,2024-07-28,Central District
+TND-0166,Rural Development Authority,buildings,6041000.0,2024-01-29,2024-02-20,Highland
+TND-0167,Public Works Department,buildings,26263000.0,2024-02-20,2024-04-05,West District
+TND-0168,Irrigation & Flood Control,roads,16648000.0,2025-04-29,2025-05-25,West District
+TND-0169,State Highway Authority,drainage,9160000.0,2024-02-22,2024-03-13,Metro District
+TND-0170,State Highway Authority,roads,2993000.0,2024-05-28,2024-06-30,South District
+TND-0171,State Highway Authority,buildings,6341000.0,2024-07-24,2024-09-02,Metro District
+TND-0172,State Highway Authority,buildings,2271000.0,2024-09-08,2024-09-25,River Valley
+TND-0173,Irrigation & Flood Control,roads,3692000.0,2025-07-12,2025-08-01,River Valley
+TND-0174,Urban Infrastructure Board,drainage,3488000.0,2023-06-22,2023-08-03,Highland
+TND-0175,Rural Development Authority,roads,8860000.0,2024-12-05,2025-01-11,Metro District
+TND-0176,Irrigation & Flood Control,drainage,6817000.0,2025-03-15,2025-04-22,South District
+TND-0177,Urban Infrastructure Board,roads,12533000.0,2023-08-01,2023-09-15,Metro District
+TND-0178,Public Works Department,roads,5045000.0,2024-08-11,2024-09-14,River Valley
+TND-0179,Rural Development Authority,roads,6100000.0,2023-07-13,2023-08-12,Metro District
+TND-0180,Public Works Department,drainage,4301000.0,2025-03-27,2025-04-16,South District
+TND-0181,Urban Infrastructure Board,drainage,661000.0,2023-07-26,2023-09-01,Metro District
+TND-0182,Rural Development Authority,roads,8065000.0,2025-04-14,2025-05-04,Central District
+TND-0183,Urban Infrastructure Board,buildings,8661000.0,2023-12-02,2024-01-08,West District
+TND-0184,Rural Development Authority,drainage,914000.0,2025-05-28,2025-07-01,Central District
+TND-0185,Rural Development Authority,buildings,7217000.0,2023-05-16,2023-06-21,East District
+TND-0186,Rural Development Authority,buildings,6355000.0,2023-11-26,2024-01-04,Central District
+TND-0187,Public Works Department,drainage,4816000.0,2025-03-30,2025-05-07,South District
+TND-0188,Rural Development Authority,drainage,5669000.0,2023-02-18,2023-04-03,South District
+TND-0189,Urban Infrastructure Board,drainage,1884000.0,2024-04-03,2024-05-11,Metro District
+TND-0190,Irrigation & Flood Control,roads,8457000.0,2024-05-30,2024-07-14,Metro District
+TND-0191,Public Works Department,roads,2721000.0,2024-01-31,2024-02-20,Central District
+TND-0192,Rural Development Authority,drainage,833000.0,2023-07-23,2023-09-03,East District
+TND-0193,Municipal Corporation,buildings,2317000.0,2023-04-20,2023-06-04,South District
+TND-0194,Rural Development Authority,roads,20943000.0,2025-04-03,2025-05-18,Highland
+TND-0195,Urban Infrastructure Board,roads,8753000.0,2024-08-18,2024-09-01,East District
+TND-0196,Urban Infrastructure Board,buildings,5796000.0,2025-05-17,2025-06-26,River Valley
+TND-0197,Municipal Corporation,buildings,2476000.0,2024-05-21,2024-06-10,West District
+TND-0198,Public Works Department,buildings,7233000.0,2024-02-28,2024-03-28,River Valley
+TND-0199,Urban Infrastructure Board,drainage,9993000.0,2025-02-14,2025-03-19,River Valley
+TND-0200,Urban Infrastructure Board,roads,5751000.0,2023-02-04,2023-03-04,East District
+TND-0201,Urban Infrastructure Board,drainage,753000.0,2024-11-09,2024-12-02,South District
+TND-0202,Municipal Corporation,roads,3292000.0,2023-03-14,2023-04-28,Highland
+TND-0203,Public Works Department,roads,3242000.0,2025-03-11,2025-03-30,West District
+TND-0204,Municipal Corporation,drainage,562000.0,2024-07-07,2024-07-23,Highland
+TND-0205,Urban Infrastructure Board,drainage,844000.0,2024-12-31,2025-01-24,North District
+TND-0206,State Highway Authority,buildings,36584000.0,2025-11-30,2026-01-04,South District
+TND-0207,Rural Development Authority,buildings,5866000.0,2025-02-25,2025-03-25,North District
+TND-0208,State Highway Authority,buildings,32290000.0,2025-01-02,2025-01-23,Metro District
+TND-0209,Public Works Department,drainage,1086000.0,2023-03-05,2023-03-27,West District
+TND-0210,Irrigation & Flood Control,roads,12602000.0,2023-08-02,2023-09-11,Highland
+TND-0211,Urban Infrastructure Board,buildings,7757000.0,2023-07-27,2023-08-22,East District
+TND-0212,Municipal Corporation,buildings,3672000.0,2023-04-28,2023-06-06,South District
+TND-0213,Irrigation & Flood Control,buildings,30863000.0,2024-02-04,2024-03-02,West District
+TND-0214,State Highway Authority,drainage,8098000.0,2025-12-08,2026-01-21,South District
+TND-0215,Public Works Department,roads,3573000.0,2025-10-17,2025-11-30,East District
+TND-0216,State Highway Authority,roads,12878000.0,2024-07-19,2024-08-08,Central District
+TND-0217,Urban Infrastructure Board,drainage,614000.0,2024-06-20,2024-07-20,River Valley
+TND-0218,Rural Development Authority,buildings,38547000.0,2023-06-15,2023-07-04,South District
+TND-0219,Rural Development Authority,roads,17296000.0,2025-07-04,2025-07-22,Central District
+TND-0220,State Highway Authority,roads,7782000.0,2023-06-19,2023-08-02,Highland
+TND-0221,Irrigation & Flood Control,drainage,786000.0,2025-10-16,2025-11-19,Central District
+TND-0222,Irrigation & Flood Control,drainage,6625000.0,2025-06-04,2025-07-12,Metro District
+TND-0223,Municipal Corporation,drainage,2693000.0,2023-05-06,2023-05-29,North District
+TND-0224,Municipal Corporation,roads,1770000.0,2025-10-22,2025-11-29,Highland
+TND-0225,Public Works Department,buildings,12527000.0,2024-05-03,2024-05-28,South District
+TND-0226,Irrigation & Flood Control,buildings,38914000.0,2024-11-17,2025-01-01,South District
+TND-0227,Irrigation & Flood Control,roads,14501000.0,2024-07-26,2024-09-03,North District
+TND-0228,Public Works Department,buildings,24630000.0,2024-12-25,2025-01-24,River Valley
+TND-0229,Irrigation & Flood Control,buildings,12118000.0,2025-12-08,2025-12-24,Highland
+TND-0230,Public Works Department,drainage,2265000.0,2023-05-05,2023-05-28,West District
+TND-0231,Irrigation & Flood Control,roads,6135000.0,2023-04-28,2023-05-21,River Valley
+TND-0232,Municipal Corporation,roads,11833000.0,2025-05-27,2025-06-10,East District
+TND-0233,Urban Infrastructure Board,roads,2451000.0,2024-12-15,2025-01-11,East District
+TND-0234,Irrigation & Flood Control,drainage,4172000.0,2025-12-07,2025-12-24,Highland
+TND-0235,Irrigation & Flood Control,buildings,5743000.0,2025-08-03,2025-09-16,South District
+TND-0236,State Highway Authority,roads,10910000.0,2023-08-08,2023-09-02,Highland
+TND-0237,Public Works Department,buildings,4875000.0,2024-11-22,2024-12-22,East District
+TND-0238,State Highway Authority,roads,3725000.0,2025-03-02,2025-03-30,Highland
+TND-0239,Public Works Department,drainage,1101000.0,2023-07-25,2023-08-28,Central District
+TND-0240,Urban Infrastructure Board,buildings,9558000.0,2023-09-21,2023-11-03,East District
+TND-0241,Irrigation & Flood Control,buildings,13769000.0,2023-06-06,2023-07-16,North District
+TND-0242,State Highway Authority,roads,11799000.0,2024-09-24,2024-11-07,North District
+TND-0243,Urban Infrastructure Board,buildings,6901000.0,2023-08-13,2023-09-15,Metro District
+TND-0244,Irrigation & Flood Control,drainage,2646000.0,2023-04-06,2023-04-28,North District
+TND-0245,Urban Infrastructure Board,buildings,7987000.0,2024-07-15,2024-08-17,East District
+TND-0246,Rural Development Authority,drainage,4434000.0,2024-01-25,2024-02-10,Central District
+TND-0247,Municipal Corporation,roads,18244000.0,2024-02-25,2024-03-19,West District
+TND-0248,Public Works Department,buildings,2029000.0,2025-10-19,2025-11-02,South District
+TND-0249,Public Works Department,buildings,20869000.0,2025-10-09,2025-11-04,East District
+TND-0250,Urban Infrastructure Board,roads,2535000.0,2024-08-10,2024-09-20,East District
+TND-0251,Urban Infrastructure Board,roads,1597000.0,2024-09-26,2024-11-08,North District
+TND-0252,Urban Infrastructure Board,drainage,882000.0,2024-12-11,2025-01-09,Central District
+TND-0253,Rural Development Authority,drainage,2077000.0,2023-11-16,2023-12-21,River Valley
+TND-0254,Irrigation & Flood Control,buildings,3514000.0,2023-08-14,2023-09-26,South District
+TND-0255,Urban Infrastructure Board,roads,4037000.0,2024-02-04,2024-02-25,Highland
+TND-0256,Irrigation & Flood Control,buildings,35162000.0,2023-08-06,2023-08-20,West District
+TND-0257,Urban Infrastructure Board,buildings,29994000.0,2025-02-05,2025-03-13,North District
+TND-0258,State Highway Authority,buildings,39406000.0,2025-05-22,2025-06-14,South District
+TND-0259,Irrigation & Flood Control,buildings,2335000.0,2024-07-23,2024-08-25,Highland
+TND-0260,Rural Development Authority,roads,2738000.0,2023-04-21,2023-06-01,South District
+TND-0261,Urban Infrastructure Board,roads,3564000.0,2023-09-17,2023-10-03,North District
+TND-0262,Public Works Department,drainage,1079000.0,2024-02-09,2024-03-13,Highland
+TND-0263,Rural Development Authority,drainage,1004000.0,2023-01-16,2023-03-01,North District
+TND-0264,Municipal Corporation,drainage,2223000.0,2025-11-02,2025-11-20,Metro District
+TND-0265,State Highway Authority,buildings,14052000.0,2024-02-19,2024-03-10,East District
+TND-0266,Municipal Corporation,roads,3964000.0,2025-09-12,2025-10-26,East District
+TND-0267,Rural Development Authority,roads,6060000.0,2024-11-15,2024-12-21,River Valley
+TND-0268,Irrigation & Flood Control,roads,2838000.0,2023-11-29,2023-12-23,West District
+TND-0269,Rural Development Authority,drainage,979000.0,2025-11-21,2025-12-10,River Valley
+TND-0270,Rural Development Authority,drainage,2145000.0,2024-09-15,2024-10-17,Metro District
+TND-0271,State Highway Authority,buildings,36503000.0,2024-10-07,2024-10-28,Highland
+TND-0272,Municipal Corporation,drainage,1779000.0,2025-12-19,2026-01-21,West District
+TND-0273,Municipal Corporation,roads,3260000.0,2024-03-19,2024-04-27,River Valley
+TND-0274,Urban Infrastructure Board,roads,16058000.0,2024-06-28,2024-07-26,West District
+TND-0275,Irrigation & Flood Control,drainage,1391000.0,2023-05-21,2023-06-23,West District
+TND-0276,Rural Development Authority,drainage,549000.0,2025-11-24,2025-12-20,Metro District
+TND-0277,Irrigation & Flood Control,buildings,19729000.0,2025-08-05,2025-09-02,Metro District
+TND-0278,Municipal Corporation,drainage,581000.0,2023-05-20,2023-06-10,Central District
+TND-0279,Irrigation & Flood Control,buildings,2385000.0,2025-08-03,2025-08-20,East District
+TND-0280,State Highway Authority,buildings,2231000.0,2024-11-01,2024-11-19,North District
+TND-0281,Urban Infrastructure Board,drainage,792000.0,2023-12-18,2024-01-30,Central District
+TND-0282,Irrigation & Flood Control,buildings,2101000.0,2025-12-30,2026-01-23,North District
+TND-0283,State Highway Authority,buildings,4917000.0,2023-05-14,2023-06-24,Metro District
+TND-0284,Public Works Department,roads,6724000.0,2023-05-10,2023-06-17,Metro District
+TND-0285,Irrigation & Flood Control,roads,11492000.0,2023-06-27,2023-07-17,East District
+TND-0286,Rural Development Authority,roads,22220000.0,2024-05-31,2024-06-30,West District
+TND-0287,Public Works Department,buildings,5160000.0,2023-07-17,2023-08-24,Central District
+TND-0288,State Highway Authority,buildings,34762000.0,2024-11-10,2024-12-25,Central District
+TND-0289,State Highway Authority,roads,3359000.0,2024-03-02,2024-03-28,East District
+TND-0290,Municipal Corporation,drainage,1343000.0,2023-11-27,2023-12-31,East District
+TND-0291,State Highway Authority,drainage,3001000.0,2024-12-24,2025-01-20,Central District
+TND-0292,Rural Development Authority,roads,3739000.0,2025-09-27,2025-11-04,North District
+TND-0293,Urban Infrastructure Board,buildings,3135000.0,2025-04-05,2025-04-25,West District
+TND-0294,Urban Infrastructure Board,buildings,38494000.0,2023-01-19,2023-02-28,Metro District
+TND-0295,Public Works Department,buildings,2216000.0,2024-01-13,2024-02-17,North District
+TND-0296,Public Works Department,drainage,1556000.0,2024-04-24,2024-05-11,East District
+TND-0297,Public Works Department,roads,4235000.0,2025-10-08,2025-11-16,Metro District
+TND-0298,Rural Development Authority,roads,2934000.0,2024-09-10,2024-09-25,North District
+TND-0299,Irrigation & Flood Control,buildings,9856000.0,2023-07-11,2023-08-08,River Valley
+TND-0300,Rural Development Authority,buildings,15072000.0,2024-09-14,2024-10-24,Highland
+TND-0301,Irrigation & Flood Control,buildings,9798000.0,2025-12-23,2026-01-29,East District
+TND-0302,Public Works Department,roads,5265000.0,2023-07-13,2023-08-25,Highland
+TND-0303,State Highway Authority,roads,22821000.0,2025-11-16,2025-12-09,Metro District
+TND-0304,Public Works Department,buildings,2641000.0,2024-03-05,2024-04-08,North District
+TND-0305,Urban Infrastructure Board,roads,5827000.0,2024-05-02,2024-05-17,East District
+TND-0306,State Highway Authority,buildings,24088000.0,2024-08-05,2024-08-28,South District
+TND-0307,Rural Development Authority,roads,6804000.0,2025-01-06,2025-01-22,River Valley
+TND-0308,Public Works Department,drainage,1883000.0,2025-09-30,2025-11-05,West District
+TND-0309,Irrigation & Flood Control,buildings,25505000.0,2025-05-21,2025-06-11,Central District
+TND-0310,Irrigation & Flood Control,roads,17807000.0,2024-09-30,2024-10-19,South District
+TND-0311,Public Works Department,buildings,20094000.0,2023-07-23,2023-08-14,Highland
+TND-0312,State Highway Authority,roads,2814000.0,2023-04-05,2023-04-25,Metro District
+TND-0313,Urban Infrastructure Board,roads,4972000.0,2025-08-13,2025-09-07,East District
+TND-0314,Irrigation & Flood Control,buildings,11152000.0,2024-11-11,2024-12-08,Metro District
+TND-0315,Urban Infrastructure Board,buildings,8216000.0,2023-06-12,2023-07-19,South District
+TND-0316,Municipal Corporation,buildings,7578000.0,2024-10-31,2024-12-02,River Valley
+TND-0317,Public Works Department,drainage,620000.0,2023-08-14,2023-09-14,Central District
+TND-0318,Irrigation & Flood Control,roads,1926000.0,2025-04-21,2025-05-19,Highland
+TND-0319,Municipal Corporation,buildings,2532000.0,2023-08-10,2023-09-13,West District
+TND-0320,Irrigation & Flood Control,buildings,8606000.0,2025-10-16,2025-11-12,Metro District
+TND-0321,State Highway Authority,roads,12703000.0,2023-05-28,2023-07-06,Highland
+TND-0322,Public Works Department,buildings,7853000.0,2023-07-18,2023-08-24,South District
+TND-0323,Urban Infrastructure Board,drainage,1060000.0,2024-04-07,2024-05-12,North District
+TND-0324,State Highway Authority,buildings,7347000.0,2024-05-21,2024-06-16,South District
+TND-0325,Municipal Corporation,drainage,5049000.0,2025-12-01,2026-01-06,Central District
+TND-0326,Urban Infrastructure Board,roads,6677000.0,2024-06-28,2024-07-19,Highland
+TND-0327,Municipal Corporation,drainage,704000.0,2023-07-08,2023-08-17,Metro District
+TND-0328,Rural Development Authority,drainage,4750000.0,2025-03-04,2025-03-18,West District
+TND-0329,Municipal Corporation,buildings,38964000.0,2025-06-20,2025-07-28,River Valley
+TND-0330,Public Works Department,drainage,2253000.0,2024-11-26,2024-12-30,South District
+TND-0331,Public Works Department,drainage,4050000.0,2023-11-03,2023-11-20,Central District
+TND-0332,Irrigation & Flood Control,drainage,911000.0,2025-11-22,2025-12-07,West District
+TND-0333,Rural Development Authority,buildings,15891000.0,2024-05-18,2024-06-15,North District
+TND-0334,Irrigation & Flood Control,drainage,4426000.0,2023-07-10,2023-08-21,River Valley
+TND-0335,Rural Development Authority,roads,1956000.0,2024-05-05,2024-06-13,South District
+TND-0336,Public Works Department,roads,7836000.0,2024-08-09,2024-08-30,Central District
+TND-0337,State Highway Authority,buildings,3395000.0,2025-06-02,2025-06-22,East District
+TND-0338,Municipal Corporation,roads,8256000.0,2023-07-27,2023-08-22,West District
+TND-0339,Public Works Department,drainage,8090000.0,2023-08-23,2023-10-05,Metro District
+TND-0340,Public Works Department,roads,11379000.0,2023-08-05,2023-08-24,River Valley
+TND-0341,Municipal Corporation,drainage,2372000.0,2023-12-04,2024-01-18,North District
+TND-0342,Irrigation & Flood Control,roads,9504000.0,2024-06-23,2024-07-16,East District
+TND-0343,Urban Infrastructure Board,roads,18158000.0,2024-07-10,2024-08-12,South District
+TND-0344,Irrigation & Flood Control,drainage,2629000.0,2024-12-15,2025-01-09,East District
+TND-0345,Public Works Department,roads,17651000.0,2025-12-05,2026-01-16,River Valley
+TND-0346,Rural Development Authority,drainage,1476000.0,2024-09-27,2024-10-23,Central District
+TND-0347,State Highway Authority,roads,3893000.0,2023-11-06,2023-12-16,Highland
+TND-0348,Urban Infrastructure Board,roads,21902000.0,2023-03-19,2023-04-08,South District
+TND-0349,Irrigation & Flood Control,buildings,26325000.0,2023-12-12,2023-12-31,West District
+TND-0350,Urban Infrastructure Board,drainage,562000.0,2025-01-08,2025-02-08,East District
+TND-0351,Urban Infrastructure Board,roads,1577000.0,2023-12-24,2024-01-31,Metro District
+TND-0352,Irrigation & Flood Control,roads,4228000.0,2024-02-01,2024-03-03,North District
+TND-0353,Irrigation & Flood Control,roads,9534000.0,2023-11-06,2023-12-20,Highland
+TND-0354,Municipal Corporation,drainage,784000.0,2023-03-15,2023-03-31,North District
+TND-0355,Irrigation & Flood Control,buildings,4694000.0,2024-11-06,2024-12-21,North District
+TND-0356,Urban Infrastructure Board,drainage,854000.0,2025-10-15,2025-11-01,South District
+TND-0357,Rural Development Authority,buildings,3861000.0,2024-03-23,2024-05-06,River Valley
+TND-0358,Irrigation & Flood Control,drainage,7851000.0,2025-11-05,2025-11-30,Metro District
+TND-0359,State Highway Authority,drainage,2959000.0,2023-02-27,2023-04-04,West District
+TND-0360,Public Works Department,drainage,6656000.0,2023-10-27,2023-12-07,North District
+TND-0361,Rural Development Authority,roads,18094000.0,2023-04-14,2023-05-14,North District
+TND-0362,Rural Development Authority,buildings,3140000.0,2024-05-09,2024-06-04,South District
+TND-0363,Rural Development Authority,buildings,15987000.0,2023-09-07,2023-10-04,West District
+TND-0364,Municipal Corporation,buildings,30174000.0,2025-11-14,2025-12-19,Highland
+TND-0365,Rural Development Authority,roads,1811000.0,2024-01-17,2024-02-14,Highland
+TND-0366,Rural Development Authority,roads,2099000.0,2024-02-05,2024-03-08,River Valley
+TND-0367,Irrigation & Flood Control,buildings,22660000.0,2023-04-25,2023-05-25,River Valley
+TND-0368,Irrigation & Flood Control,roads,3864000.0,2025-03-25,2025-04-14,South District
+TND-0369,Irrigation & Flood Control,roads,2420000.0,2025-02-12,2025-03-10,Central District
+TND-0370,Municipal Corporation,buildings,25195000.0,2024-02-10,2024-03-06,East District
+TND-0371,State Highway Authority,roads,2848000.0,2023-03-27,2023-04-26,Central District
+TND-0372,State Highway Authority,buildings,6917000.0,2023-09-04,2023-10-02,Highland
+TND-0373,Public Works Department,buildings,6911000.0,2025-09-30,2025-10-21,West District
+TND-0374,Irrigation & Flood Control,roads,3502000.0,2023-09-21,2023-10-25,West District
+TND-0375,State Highway Authority,roads,1713000.0,2024-10-17,2024-11-10,East District
+TND-0376,Rural Development Authority,buildings,17468000.0,2024-09-14,2024-10-24,South District
+TND-0377,State Highway Authority,buildings,20321000.0,2024-11-09,2024-12-09,West District
+TND-0378,Public Works Department,roads,3146000.0,2023-10-31,2023-12-13,Highland
+TND-0379,Urban Infrastructure Board,drainage,6357000.0,2024-01-11,2024-02-09,West District
+TND-0380,Municipal Corporation,drainage,2940000.0,2025-05-29,2025-06-17,East District
+TND-0381,Irrigation & Flood Control,drainage,2089000.0,2023-08-07,2023-08-24,Metro District
+TND-0382,Urban Infrastructure Board,drainage,3012000.0,2024-05-18,2024-06-25,East District
+TND-0383,State Highway Authority,buildings,3408000.0,2025-08-23,2025-09-11,South District
+TND-0384,Rural Development Authority,roads,3163000.0,2025-12-03,2026-01-09,South District
+TND-0385,Irrigation & Flood Control,buildings,2202000.0,2025-04-08,2025-04-28,West District
+TND-0386,Irrigation & Flood Control,roads,8313000.0,2025-06-12,2025-07-12,West District
+TND-0387,Rural Development Authority,buildings,34320000.0,2023-06-12,2023-07-12,West District
+TND-0388,Urban Infrastructure Board,drainage,4917000.0,2023-11-14,2023-11-28,South District
+TND-0389,Irrigation & Flood Control,buildings,2067000.0,2023-02-05,2023-03-22,Central District
+TND-0390,State Highway Authority,buildings,10066000.0,2023-10-26,2023-11-10,West District
+TND-0391,Irrigation & Flood Control,buildings,11083000.0,2023-05-02,2023-06-03,West District
+TND-0392,Urban Infrastructure Board,roads,15043000.0,2023-07-19,2023-08-14,Metro District
+TND-0393,State Highway Authority,drainage,3036000.0,2024-10-11,2024-11-08,North District
+TND-0394,Rural Development Authority,buildings,2622000.0,2025-07-05,2025-07-23,North District
+TND-0395,Irrigation & Flood Control,roads,4225000.0,2024-08-14,2024-09-02,East District
+TND-0396,Irrigation & Flood Control,roads,4293000.0,2023-10-10,2023-10-30,Central District
+TND-0397,Irrigation & Flood Control,buildings,23204000.0,2024-08-20,2024-09-22,Metro District
+TND-0398,Irrigation & Flood Control,drainage,2303000.0,2025-08-07,2025-09-16,South District
+TND-0399,Public Works Department,roads,1595000.0,2024-01-27,2024-02-25,Central District
+TND-0400,Irrigation & Flood Control,buildings,2440000.0,2024-04-21,2024-05-14,River Valley
+TND-0401,Municipal Corporation,drainage,814000.0,2024-04-02,2024-04-20,Central District
+TND-0402,Rural Development Authority,buildings,13162000.0,2025-03-05,2025-03-20,South District
+TND-0403,Public Works Department,drainage,2421000.0,2023-08-11,2023-09-13,Central District
+TND-0404,Municipal Corporation,roads,16049000.0,2025-10-17,2025-11-18,River Valley
+TND-0405,Public Works Department,roads,15456000.0,2024-11-19,2024-12-24,East District
+TND-0406,Irrigation & Flood Control,roads,9747000.0,2025-10-23,2025-11-10,Central District
+TND-0407,State Highway Authority,drainage,1739000.0,2024-07-16,2024-08-12,River Valley
+TND-0408,Urban Infrastructure Board,buildings,12156000.0,2024-07-15,2024-08-23,River Valley
+TND-0409,Urban Infrastructure Board,buildings,4740000.0,2025-01-07,2025-02-14,East District
+TND-0410,Public Works Department,drainage,3562000.0,2025-02-14,2025-03-27,Highland
+TND-0411,State Highway Authority,buildings,9716000.0,2024-02-11,2024-03-11,East District
+TND-0412,State Highway Authority,drainage,1758000.0,2023-10-26,2023-12-07,South District
+TND-0413,Irrigation & Flood Control,drainage,563000.0,2023-02-23,2023-04-09,South District
+TND-0414,Municipal Corporation,drainage,767000.0,2025-02-13,2025-03-22,East District
+TND-0415,Urban Infrastructure Board,buildings,18752000.0,2024-11-30,2025-01-10,Highland
+TND-0416,Municipal Corporation,roads,7369000.0,2023-02-09,2023-02-26,Highland
+TND-0417,Municipal Corporation,roads,6479000.0,2023-12-18,2024-02-01,Central District
+TND-0418,Urban Infrastructure Board,roads,3105000.0,2023-11-06,2023-11-29,Central District
+TND-0419,State Highway Authority,roads,3731000.0,2023-08-11,2023-09-01,East District
+TND-0420,State Highway Authority,drainage,708000.0,2024-08-06,2024-09-17,River Valley
+TND-0421,State Highway Authority,roads,2049000.0,2023-04-30,2023-05-17,South District
+TND-0422,Municipal Corporation,drainage,1175000.0,2024-01-20,2024-02-21,South District
+TND-0423,Irrigation & Flood Control,drainage,654000.0,2024-04-20,2024-05-23,Metro District
+TND-0424,Rural Development Authority,drainage,1049000.0,2025-07-27,2025-08-25,Metro District
+TND-0425,Rural Development Authority,drainage,5480000.0,2023-04-17,2023-05-17,East District
+TND-0426,Rural Development Authority,buildings,19770000.0,2023-05-30,2023-06-29,West District
+TND-0427,State Highway Authority,roads,1694000.0,2023-06-18,2023-07-04,River Valley
+TND-0428,State Highway Authority,buildings,20234000.0,2024-09-29,2024-10-13,East District
+TND-0429,Irrigation & Flood Control,buildings,3061000.0,2023-02-14,2023-03-25,Highland
+TND-0430,State Highway Authority,roads,8587000.0,2023-01-26,2023-03-06,North District
+TND-0431,Urban Infrastructure Board,drainage,2427000.0,2025-04-13,2025-05-10,East District
+TND-0432,Urban Infrastructure Board,buildings,17587000.0,2025-03-18,2025-05-01,North District
+TND-0433,Irrigation & Flood Control,drainage,1156000.0,2025-04-10,2025-05-01,Highland
+TND-0434,Irrigation & Flood Control,buildings,7825000.0,2024-03-11,2024-04-09,River Valley
+TND-0435,Public Works Department,drainage,513000.0,2023-02-25,2023-03-18,North District
+TND-0436,Rural Development Authority,roads,16839000.0,2025-01-06,2025-01-20,River Valley
+TND-0437,Public Works Department,buildings,32352000.0,2025-01-15,2025-02-22,Central District
+TND-0438,Irrigation & Flood Control,roads,22732000.0,2025-04-17,2025-05-12,East District
+TND-0439,Rural Development Authority,buildings,4040000.0,2025-02-22,2025-03-11,West District
+TND-0440,Urban Infrastructure Board,drainage,1052000.0,2025-10-13,2025-11-11,Highland
+TND-0441,Public Works Department,drainage,9134000.0,2025-12-24,2026-02-04,Central District
+TND-0442,Municipal Corporation,roads,1547000.0,2023-03-08,2023-04-08,River Valley
+TND-0443,Public Works Department,buildings,4064000.0,2025-02-11,2025-03-18,East District
+TND-0444,Irrigation & Flood Control,drainage,4834000.0,2023-08-25,2023-09-13,South District
+TND-0445,Municipal Corporation,roads,1920000.0,2023-03-11,2023-04-05,Central District
+TND-0446,Rural Development Authority,buildings,22153000.0,2025-05-28,2025-07-01,West District
+TND-0447,State Highway Authority,drainage,2105000.0,2024-05-25,2024-06-17,Metro District
+TND-0448,Irrigation & Flood Control,roads,24083000.0,2024-02-01,2024-02-29,South District
+TND-0449,Rural Development Authority,buildings,2651000.0,2024-08-15,2024-09-05,North District
+TND-0450,Public Works Department,roads,12321000.0,2023-05-20,2023-06-26,Highland
+TND-0451,State Highway Authority,drainage,4974000.0,2025-11-19,2025-12-29,River Valley
+TND-0452,State Highway Authority,drainage,7413000.0,2024-03-03,2024-03-24,North District
+TND-0453,Irrigation & Flood Control,roads,5935000.0,2025-06-20,2025-07-11,Metro District
+TND-0454,Urban Infrastructure Board,buildings,17122000.0,2025-11-20,2025-12-09,Central District
+TND-0455,Urban Infrastructure Board,drainage,553000.0,2023-09-11,2023-10-16,River Valley
+TND-0456,State Highway Authority,roads,1743000.0,2023-09-22,2023-10-20,South District
+TND-0457,Rural Development Authority,buildings,19130000.0,2024-12-22,2025-01-05,Highland
+TND-0458,Irrigation & Flood Control,roads,21270000.0,2024-04-17,2024-05-09,Central District
+TND-0459,Rural Development Authority,drainage,2906000.0,2024-02-14,2024-03-19,Metro District
+TND-0460,Municipal Corporation,drainage,620000.0,2025-09-09,2025-09-30,South District
+TND-0461,Rural Development Authority,roads,2374000.0,2025-09-14,2025-09-30,West District
+TND-0462,Public Works Department,buildings,2732000.0,2024-09-13,2024-10-15,Highland
+TND-0463,Irrigation & Flood Control,drainage,9172000.0,2024-09-11,2024-10-03,South District
+TND-0464,Irrigation & Flood Control,roads,8357000.0,2023-02-14,2023-03-12,Metro District
+TND-0465,Urban Infrastructure Board,buildings,2446000.0,2023-04-14,2023-05-21,Highland
+TND-0466,Public Works Department,roads,5394000.0,2024-09-24,2024-10-13,North District
+TND-0467,Public Works Department,buildings,20785000.0,2024-04-28,2024-05-25,North District
+TND-0468,Public Works Department,buildings,4074000.0,2024-11-29,2024-12-15,River Valley
+TND-0469,Irrigation & Flood Control,roads,7015000.0,2025-10-23,2025-11-15,East District
+TND-0470,Rural Development Authority,roads,1976000.0,2023-08-06,2023-08-30,South District
+TND-0471,Urban Infrastructure Board,roads,4343000.0,2025-01-03,2025-02-06,Metro District
+TND-0472,State Highway Authority,buildings,4394000.0,2024-06-01,2024-06-28,North District
+TND-0473,Rural Development Authority,roads,2305000.0,2024-07-02,2024-08-09,South District
+TND-0474,Rural Development Authority,drainage,539000.0,2025-01-26,2025-02-18,Highland
+TND-0475,Urban Infrastructure Board,drainage,6513000.0,2025-11-04,2025-11-24,South District
+TND-0476,Rural Development Authority,drainage,956000.0,2023-02-08,2023-03-25,West District
+TND-0477,State Highway Authority,roads,15233000.0,2024-08-08,2024-09-04,South District
+TND-0478,Irrigation & Flood Control,drainage,3113000.0,2025-12-28,2026-01-30,River Valley
+TND-0479,State Highway Authority,buildings,30749000.0,2023-03-06,2023-04-07,West District
+TND-0480,Urban Infrastructure Board,buildings,19090000.0,2024-05-14,2024-06-20,West District
+TND-0481,Public Works Department,buildings,2288000.0,2024-05-29,2024-07-05,River Valley
+TND-0482,Municipal Corporation,drainage,1225000.0,2024-09-09,2024-09-24,Highland
+TND-0483,State Highway Authority,drainage,9321000.0,2023-08-24,2023-09-19,Metro District
+TND-0484,Urban Infrastructure Board,drainage,1101000.0,2024-07-26,2024-08-24,East District
+TND-0485,Public Works Department,roads,4471000.0,2025-11-24,2025-12-18,East District
+TND-0486,Urban Infrastructure Board,drainage,3324000.0,2025-10-22,2025-11-07,Metro District
+TND-0487,Public Works Department,buildings,29479000.0,2024-11-17,2024-12-29,South District
+TND-0488,State Highway Authority,drainage,2388000.0,2024-06-13,2024-07-20,South District
+TND-0489,Urban Infrastructure Board,roads,19397000.0,2024-05-15,2024-06-27,Metro District
+TND-0490,Urban Infrastructure Board,drainage,4451000.0,2025-12-12,2026-01-04,East District
+TND-0491,Irrigation & Flood Control,drainage,4117000.0,2025-12-05,2025-12-29,South District
+TND-0492,Urban Infrastructure Board,roads,13936000.0,2024-04-14,2024-05-17,North District
+TND-0493,Irrigation & Flood Control,buildings,5340000.0,2025-08-27,2025-09-21,River Valley
+TND-0494,Public Works Department,roads,2095000.0,2023-01-06,2023-02-18,Central District
+TND-0495,Urban Infrastructure Board,drainage,525000.0,2025-07-22,2025-08-10,Highland
+TND-0496,State Highway Authority,drainage,1379000.0,2023-06-11,2023-07-19,Metro District
+TND-0497,Municipal Corporation,buildings,10400000.0,2025-06-01,2025-07-08,South District
+TND-0498,Rural Development Authority,buildings,21338000.0,2023-11-16,2023-12-20,South District
+TND-0499,Urban Infrastructure Board,buildings,5582000.0,2025-06-07,2025-07-18,Metro District
+TND-0500,State Highway Authority,drainage,8281000.0,2025-07-03,2025-08-12,West District
+TND-0501,Municipal Corporation,buildings,34178000.0,2023-11-13,2023-12-21,West District
+TND-0502,Municipal Corporation,drainage,528000.0,2025-01-28,2025-03-06,North District
+TND-0503,Public Works Department,buildings,32017000.0,2023-07-06,2023-07-21,River Valley
+TND-0504,Irrigation & Flood Control,drainage,9679000.0,2024-10-07,2024-10-31,South District
+TND-0505,State Highway Authority,roads,2355000.0,2025-09-07,2025-10-14,Metro District
+TND-0506,Municipal Corporation,roads,2261000.0,2025-02-07,2025-02-22,River Valley
+TND-0507,State Highway Authority,roads,3635000.0,2025-05-16,2025-06-20,Metro District
+TND-0508,Municipal Corporation,drainage,764000.0,2023-07-02,2023-08-10,North District
+TND-0509,State Highway Authority,buildings,8459000.0,2024-09-09,2024-09-29,Highland
+TND-0510,Urban Infrastructure Board,roads,3059000.0,2025-11-22,2025-12-07,Highland
+TND-0511,Public Works Department,drainage,686000.0,2024-04-08,2024-05-12,East District
+TND-0512,Municipal Corporation,roads,2618000.0,2025-06-09,2025-07-08,South District
+TND-0513,State Highway Authority,drainage,3775000.0,2025-07-22,2025-08-30,Metro District
+TND-0514,Public Works Department,drainage,2708000.0,2023-02-19,2023-03-14,East District
+TND-0515,Public Works Department,buildings,33966000.0,2025-10-23,2025-11-23,East District
+TND-0516,Public Works Department,buildings,14634000.0,2024-11-18,2024-12-15,Highland
+TND-0517,Municipal Corporation,buildings,15942000.0,2023-12-27,2024-02-03,South District
+TND-0518,Public Works Department,drainage,4297000.0,2023-03-17,2023-04-29,East District
+TND-0519,Public Works Department,roads,7021000.0,2025-08-01,2025-09-04,River Valley
+TND-0520,Rural Development Authority,buildings,10812000.0,2023-09-16,2023-10-17,North District
+TND-0521,State Highway Authority,drainage,1274000.0,2023-02-04,2023-03-03,North District
+TND-0522,Public Works Department,drainage,5022000.0,2024-09-21,2024-10-29,Metro District
+TND-0523,Irrigation & Flood Control,buildings,2335000.0,2025-05-12,2025-06-24,Highland
+TND-0524,Public Works Department,roads,12865000.0,2023-01-06,2023-01-27,East District
+TND-0525,Irrigation & Flood Control,roads,3458000.0,2024-11-17,2024-12-14,Metro District
+TND-0526,Irrigation & Flood Control,buildings,12307000.0,2025-09-24,2025-10-11,Metro District
+TND-0527,Rural Development Authority,drainage,1381000.0,2023-05-20,2023-06-19,Highland
+TND-0528,Urban Infrastructure Board,drainage,1608000.0,2023-06-14,2023-07-27,South District
+TND-0529,State Highway Authority,buildings,2959000.0,2025-12-12,2026-01-22,West District
+TND-0530,Public Works Department,drainage,3519000.0,2024-07-30,2024-08-31,Metro District
+TND-0531,Irrigation & Flood Control,roads,20644000.0,2024-01-17,2024-02-19,River Valley
+TND-0532,Irrigation & Flood Control,drainage,2856000.0,2024-07-29,2024-08-26,South District
+TND-0533,Municipal Corporation,buildings,32443000.0,2024-02-13,2024-03-06,West District
+TND-0534,Rural Development Authority,drainage,5420000.0,2023-07-25,2023-08-26,Metro District
+TND-0535,Municipal Corporation,drainage,1577000.0,2025-05-07,2025-06-21,River Valley
+TND-0536,Irrigation & Flood Control,drainage,656000.0,2025-08-21,2025-09-12,North District
+TND-0537,Public Works Department,buildings,6694000.0,2023-05-03,2023-05-19,North District
+TND-0538,Urban Infrastructure Board,roads,3293000.0,2024-04-21,2024-05-21,West District
+TND-0539,Irrigation & Flood Control,drainage,668000.0,2023-05-24,2023-07-02,Highland
+TND-0540,Public Works Department,buildings,9545000.0,2023-10-13,2023-10-28,Metro District
+TND-0541,State Highway Authority,drainage,972000.0,2025-04-03,2025-04-24,Metro District
+TND-0542,State Highway Authority,drainage,1940000.0,2023-09-20,2023-10-16,Central District
+TND-0543,Municipal Corporation,buildings,6512000.0,2024-10-16,2024-11-26,River Valley
+TND-0544,Municipal Corporation,buildings,16865000.0,2023-08-19,2023-09-15,Central District
+TND-0545,Public Works Department,drainage,2075000.0,2023-03-10,2023-04-24,West District
+TND-0546,State Highway Authority,roads,20397000.0,2025-07-07,2025-08-13,Highland
+TND-0547,Urban Infrastructure Board,roads,6022000.0,2024-03-22,2024-04-26,Central District
+TND-0548,State Highway Authority,drainage,3249000.0,2023-12-26,2024-01-15,Central District
+TND-0549,Rural Development Authority,roads,2215000.0,2025-04-24,2025-06-03,East District
+TND-0550,Irrigation & Flood Control,roads,3763000.0,2024-06-07,2024-07-12,Central District
+TND-0551,Municipal Corporation,drainage,1249000.0,2025-10-07,2025-11-07,East District
+TND-0552,Municipal Corporation,buildings,7454000.0,2024-07-30,2024-08-21,River Valley
+TND-0553,Rural Development Authority,roads,1801000.0,2023-09-25,2023-10-27,Highland
+TND-0554,Urban Infrastructure Board,drainage,7947000.0,2025-06-18,2025-07-29,Central District
+TND-0555,Urban Infrastructure Board,buildings,4383000.0,2024-03-01,2024-03-28,Metro District
+TND-0556,State Highway Authority,roads,14351000.0,2025-03-30,2025-05-14,Central District
+TND-0557,Public Works Department,drainage,2739000.0,2024-11-06,2024-12-10,South District
+TND-0558,Municipal Corporation,buildings,16797000.0,2024-04-10,2024-05-13,Metro District
+TND-0559,Rural Development Authority,drainage,9787000.0,2024-02-10,2024-03-19,Highland
+TND-0560,Irrigation & Flood Control,roads,4907000.0,2024-03-06,2024-04-02,Highland
+TND-0561,Urban Infrastructure Board,roads,1645000.0,2025-08-16,2025-09-15,West District
+TND-0562,Public Works Department,roads,14894000.0,2025-07-06,2025-07-30,West District
+TND-0563,Municipal Corporation,drainage,1793000.0,2025-04-16,2025-05-31,South District
+TND-0564,Public Works Department,drainage,589000.0,2023-03-02,2023-03-31,East District
+TND-0565,State Highway Authority,roads,20510000.0,2025-11-27,2026-01-07,West District
+TND-0566,Irrigation & Flood Control,roads,1822000.0,2024-12-16,2025-01-01,Metro District
+TND-0567,Municipal Corporation,buildings,6920000.0,2025-05-05,2025-05-23,North District
+TND-0568,Rural Development Authority,buildings,15293000.0,2025-02-15,2025-03-25,Metro District
+TND-0569,State Highway Authority,drainage,725000.0,2025-03-30,2025-04-30,West District
+TND-0570,Municipal Corporation,buildings,38361000.0,2023-09-05,2023-10-14,Central District
+TND-0571,Rural Development Authority,roads,6805000.0,2024-08-03,2024-08-27,South District
+TND-0572,Irrigation & Flood Control,drainage,910000.0,2024-12-29,2025-01-16,Highland
+TND-0573,Irrigation & Flood Control,roads,16346000.0,2023-04-24,2023-05-29,South District
+TND-0574,Rural Development Authority,roads,10444000.0,2024-08-15,2024-09-08,West District
+TND-0575,Municipal Corporation,buildings,2770000.0,2025-06-25,2025-07-22,South District
+TND-0576,Urban Infrastructure Board,roads,3850000.0,2024-08-30,2024-10-01,South District
+TND-0577,State Highway Authority,roads,3070000.0,2025-05-22,2025-06-12,South District
+TND-0578,Irrigation & Flood Control,buildings,17540000.0,2023-05-07,2023-06-17,River Valley
+TND-0579,Irrigation & Flood Control,roads,7495000.0,2024-12-18,2025-01-30,Central District
+TND-0580,Urban Infrastructure Board,roads,12022000.0,2023-08-26,2023-10-03,Metro District
+TND-0581,Municipal Corporation,buildings,6051000.0,2023-07-20,2023-08-24,West District
+TND-0582,State Highway Authority,buildings,5997000.0,2023-04-19,2023-05-13,East District
+TND-0583,State Highway Authority,buildings,4533000.0,2025-03-08,2025-03-31,Highland
+TND-0584,Municipal Corporation,roads,15356000.0,2023-12-23,2024-01-31,East District
+TND-0585,State Highway Authority,roads,2299000.0,2024-04-17,2024-06-01,Metro District
+TND-0586,Public Works Department,roads,2323000.0,2023-10-18,2023-11-14,North District
+TND-0587,Irrigation & Flood Control,drainage,3417000.0,2024-03-09,2024-04-04,West District
+TND-0588,State Highway Authority,drainage,9447000.0,2025-09-28,2025-11-12,North District
+TND-0589,Municipal Corporation,buildings,7659000.0,2024-03-30,2024-04-13,River Valley
+TND-0590,Municipal Corporation,buildings,4801000.0,2025-10-23,2025-11-08,Highland
+TND-0591,Urban Infrastructure Board,buildings,9839000.0,2024-02-17,2024-03-18,East District
+TND-0592,Public Works Department,roads,4528000.0,2023-09-26,2023-11-05,Highland
+TND-0593,Urban Infrastructure Board,buildings,5342000.0,2024-05-23,2024-06-29,Central District
+TND-0594,Public Works Department,drainage,6336000.0,2025-02-27,2025-03-26,River Valley
+TND-0595,Municipal Corporation,roads,9685000.0,2023-03-07,2023-04-11,North District
+TND-0596,Rural Development Authority,buildings,32111000.0,2024-03-05,2024-04-12,West District
+TND-0597,Urban Infrastructure Board,roads,8004000.0,2025-05-27,2025-06-11,East District
+TND-0598,State Highway Authority,drainage,1530000.0,2025-06-27,2025-07-22,Central District
+TND-0599,Public Works Department,buildings,15338000.0,2025-05-17,2025-06-02,East District
+TND-0600,Urban Infrastructure Board,drainage,692000.0,2025-02-12,2025-02-27,Metro District
+TND-0601,Public Works Department,buildings,2504000.0,2023-07-31,2023-08-18,South District
+TND-0602,Rural Development Authority,drainage,9627000.0,2023-10-24,2023-11-25,East District
+TND-0603,Municipal Corporation,roads,8265000.0,2025-10-15,2025-11-12,River Valley
+TND-0604,Irrigation & Flood Control,buildings,6672000.0,2024-05-06,2024-06-09,East District
+TND-0605,Rural Development Authority,buildings,12192000.0,2023-12-22,2024-01-22,North District
+TND-0606,Rural Development Authority,buildings,3566000.0,2024-08-26,2024-09-18,West District
+TND-0607,Municipal Corporation,buildings,5255000.0,2023-05-24,2023-06-10,River Valley
+TND-0608,Rural Development Authority,drainage,2593000.0,2023-04-20,2023-05-11,East District
+TND-0609,Rural Development Authority,drainage,9930000.0,2023-09-04,2023-10-05,Highland
+TND-0610,State Highway Authority,roads,4870000.0,2025-12-26,2026-01-13,North District
+TND-0611,Irrigation & Flood Control,drainage,6431000.0,2024-02-15,2024-03-29,East District
+TND-0612,Urban Infrastructure Board,buildings,2528000.0,2024-03-11,2024-03-30,River Valley
+TND-0613,Public Works Department,roads,4427000.0,2024-07-10,2024-08-07,Central District
+TND-0614,Public Works Department,buildings,29670000.0,2023-02-20,2023-04-05,Highland
+TND-0615,Rural Development Authority,buildings,11792000.0,2023-07-11,2023-08-01,Central District
+TND-0616,Irrigation & Flood Control,roads,4847000.0,2025-05-02,2025-05-19,Central District
+TND-0617,Public Works Department,roads,12306000.0,2024-06-25,2024-08-02,East District
+TND-0618,Rural Development Authority,roads,1731000.0,2024-04-26,2024-06-02,South District
+TND-0619,Municipal Corporation,drainage,5963000.0,2025-05-13,2025-06-26,West District
+TND-0620,Urban Infrastructure Board,drainage,3856000.0,2024-04-21,2024-06-05,South District
+TND-0621,Irrigation & Flood Control,buildings,29035000.0,2025-08-31,2025-10-10,Central District
+TND-0622,State Highway Authority,roads,15788000.0,2024-04-25,2024-05-17,West District
+TND-0623,Irrigation & Flood Control,roads,3158000.0,2023-03-17,2023-05-01,Metro District
+TND-0624,Public Works Department,buildings,3664000.0,2024-09-27,2024-10-24,East District
+TND-0625,Public Works Department,drainage,4508000.0,2024-01-28,2024-03-10,Central District
+TND-0626,Urban Infrastructure Board,drainage,8278000.0,2024-10-27,2024-11-19,Highland
+TND-0627,Irrigation & Flood Control,roads,2619000.0,2024-04-24,2024-05-16,North District
+TND-0628,Rural Development Authority,buildings,4108000.0,2023-11-29,2024-01-10,Metro District
+TND-0629,Public Works Department,drainage,2639000.0,2025-05-06,2025-06-04,River Valley
+TND-0630,Urban Infrastructure Board,roads,14523000.0,2025-03-10,2025-04-10,East District
+TND-0631,Rural Development Authority,drainage,1915000.0,2023-06-26,2023-08-09,Metro District
+TND-0632,Public Works Department,buildings,25087000.0,2023-02-13,2023-03-17,West District
+TND-0633,Urban Infrastructure Board,roads,6213000.0,2023-06-13,2023-07-18,East District
+TND-0634,Municipal Corporation,roads,1757000.0,2025-09-16,2025-10-20,Highland
+TND-0635,State Highway Authority,drainage,1904000.0,2024-03-02,2024-03-31,West District
+TND-0636,Urban Infrastructure Board,buildings,5534000.0,2024-02-25,2024-04-05,North District
+TND-0637,Municipal Corporation,buildings,3437000.0,2025-05-27,2025-06-26,Central District
+TND-0638,Irrigation & Flood Control,roads,6203000.0,2023-10-24,2023-11-11,South District
+TND-0639,Public Works Department,roads,20242000.0,2024-06-30,2024-07-26,West District
+TND-0640,State Highway Authority,drainage,1147000.0,2025-02-27,2025-04-12,North District
+TND-0641,Rural Development Authority,buildings,6193000.0,2025-09-02,2025-09-22,West District
+TND-0642,Irrigation & Flood Control,drainage,8459000.0,2025-02-11,2025-03-05,East District
+TND-0643,Public Works Department,buildings,2708000.0,2025-08-25,2025-09-28,Metro District
+TND-0644,Public Works Department,buildings,27341000.0,2023-07-05,2023-07-28,East District
+TND-0645,Irrigation & Flood Control,buildings,15476000.0,2024-05-27,2024-07-06,North District
+TND-0646,State Highway Authority,buildings,6714000.0,2025-11-13,2025-12-01,Highland
+TND-0647,Public Works Department,drainage,1109000.0,2023-12-29,2024-02-06,East District
+TND-0648,Irrigation & Flood Control,drainage,1874000.0,2023-08-24,2023-09-30,Central District
+TND-0649,Public Works Department,roads,5447000.0,2023-08-02,2023-08-17,East District
+TND-0650,Urban Infrastructure Board,buildings,9278000.0,2023-05-09,2023-06-11,Metro District
