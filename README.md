@@ -113,7 +113,7 @@ cd tenderguard-dashboard; npm test; npm run build
 
 ## Headline Evaluation Results (Module 6)
 
-Evaluated across **5 independent seeds** (`42, 101, 202, 303, 404`) x **4 collusion injection rates** (`5%, 10%, 20%, 30%`, `n_clean=500`, equal 25% pattern mix across `bid_rotation`, `cover_bidding`, `identical_pricing`, `fixed_ring`; active Isolation Forest backend: `sklearn`). Full tables are in [reports/evaluation/evaluation_report.md](reports/evaluation/evaluation_report.md), and a full academic write-up covering methodology, anti-leakage protocol, layer-by-layer justification, and limitations is available in [docs/EVALUATION_CHAPTER.md](docs/EVALUATION_CHAPTER.md).
+Evaluated across **5 independent seeds** (`42, 101, 202, 303, 404`) x **4 collusion injection rates** (`5%, 10%, 20%, 30%`, `n_clean=500`, equal 25% pattern mix across `bid_rotation`, `cover_bidding`, `identical_pricing`, `fixed_ring`; active Isolation Forest backend: `sklearn`). Full tables are in [reports/evaluation/evaluation_report.md](reports/evaluation/evaluation_report.md), a full academic write-up covering methodology, anti-leakage protocol, layer-by-layer justification, and limitations is available in [docs/EVALUATION_CHAPTER.md](docs/EVALUATION_CHAPTER.md), and a 5-minute live walkthrough plus 12 examiner Q&As are in [docs/VIVA_AND_DEMO_GUIDE.md](docs/VIVA_AND_DEMO_GUIDE.md).
 
 ### 10% Injection Rate Headline Comparison (Mean ± 1 Std)
 
