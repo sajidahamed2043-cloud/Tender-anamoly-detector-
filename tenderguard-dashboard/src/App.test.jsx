@@ -3,12 +3,23 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { vi, describe, it, expect, beforeEach } from "vitest";
 import App from "./App.jsx";
 
+vi.mock("cytoscape", () => ({
+  default: vi.fn(() => ({
+    on: vi.fn(),
+    fit: vi.fn(),
+    elements: () => ({ unselect: vi.fn() }),
+    destroy: vi.fn(),
+  })),
+}));
+
 const MOCK_STATS = {
   total_tenders: 650,
   total_vendors: 120,
   flagged_by_level: { High: 98, Medium: 91, Low: 461 },
   suspicious_clusters_count: 4,
   suspicious_vendors_count: 16,
+  total_flagged_overcharge: 184500000,
+  high_risk_overcharge: 121300000,
   departments: ["Public Works Department", "State Highway Authority"],
   top_departments_by_risk: [
     { department: "Public Works Department", high_risk_count: 20, avg_risk_score: 35.2 },
@@ -80,6 +91,15 @@ const MOCK_DETAIL = {
       cluster_id: 0,
       in_suspicious_cluster: true,
     },
+    {
+      bidder_id: "VND-0026",
+      vendor_name: "Beta Builders",
+      quoted_price: 41142331.46,
+      rank: 2,
+      is_winner: false,
+      cluster_id: 0,
+      in_suspicious_cluster: true,
+    },
   ],
   rule_screens: [
     { screen: "rotating_winners", flagged: true, score: 0.99, reason: "Regular rotation" },
@@ -100,6 +120,14 @@ const MOCK_DETAIL = {
       bidders_in_tender: ["VND-0014"],
     },
   ],
+  fiscal_impact: {
+    win_price: 38989728.15,
+    expected_win_price: 35600000.0,
+    estimated_overcharge: 3389728.15,
+    overcharge_pct: 9.52,
+    baseline_ratio: 0.9137,
+    baseline_scope: "category+district",
+  },
 };
 
 describe("TenderGuard Dashboard", () => {
@@ -109,10 +137,66 @@ describe("TenderGuard Dashboard", () => {
       if (urlStr.includes("/stats")) {
         return Promise.resolve({ ok: true, json: () => Promise.resolve(MOCK_STATS) });
       }
+      if (urlStr.includes("/tenders/TND-0329/simulate")) {
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              tender_id: "TND-0329",
+              original: {
+                risk_score: 84.7,
+                risk_level: "High",
+                anomaly_score: 72.5,
+                flags_triggered: ["repeated_bidder_pairs", "rotating_winners"],
+                combined_reason: "[rotating_winners] Regular rotation",
+              },
+              simulated: {
+                risk_score: 28.4,
+                risk_level: "Low",
+                anomaly_score: 21.0,
+                flags_triggered: [],
+                combined_reason: "No flags triggered",
+              },
+              delta: {
+                risk_score_delta: -56.3,
+                level_changed: true,
+                flags_removed: ["repeated_bidder_pairs", "rotating_winners"],
+                flags_added: [],
+              },
+              summary:
+                "Adjusting 1 bid price lowered Risk Score from 84.7 (High) to 28.4 (Low) and cleared repeated_bidder_pairs, rotating_winners.",
+            }),
+        });
+      }
       if (urlStr.includes("/tenders/TND-0329")) {
         return Promise.resolve({ ok: true, json: () => Promise.resolve(MOCK_DETAIL) });
       }
       if (urlStr.includes("/tenders?")) {
+        if (urlStr.includes("use_feedback=true")) {
+          return Promise.resolve({
+            ok: true,
+            json: () =>
+              Promise.resolve({
+                ...MOCK_TENDERS_ALL,
+                feedback_active: true,
+                feedback_summary: { escalated_count: 2, cleared_count: 1 },
+                items: [
+                  {
+                    ...MOCK_TENDERS_ALL.items[0],
+                    adjusted_risk_score: 91.1,
+                    feedback_delta: 6.4,
+                    feedback_reason: "Similar to 2 Escalated tender(s) (cosine=0.84)",
+                  },
+                  {
+                    ...MOCK_TENDERS_ALL.items[1],
+                    adjusted_risk_score: 10.2,
+                    feedback_delta: -5.0,
+                    feedback_reason: "Similar to 1 Cleared tender(s) (cosine=0.79)",
+                  },
+                ],
+              }),
+          });
+        }
         if (urlStr.includes("risk_level=High")) {
           return Promise.resolve({
             ok: true,
@@ -165,6 +249,7 @@ describe("TenderGuard Dashboard", () => {
                   medium_risk_count: 15,
                   flagged_rate: 0.3182,
                   flagged_spend: 250000000,
+                  estimated_overcharge: 19400000,
                   avg_risk_score: 35.2,
                 },
               ],
@@ -176,6 +261,7 @@ describe("TenderGuard Dashboard", () => {
                   medium_risk_count: 30,
                   flagged_rate: 0.2955,
                   flagged_spend: 500000000,
+                  estimated_overcharge: 31200000,
                   avg_risk_score: 32.1,
                 },
               ],
@@ -187,6 +273,7 @@ describe("TenderGuard Dashboard", () => {
                   medium_risk_count: 10,
                   flagged_rate: 0.275,
                   flagged_spend: 180000000,
+                  estimated_overcharge: 14500000,
                   avg_risk_score: 30.4,
                 },
               ],
@@ -211,6 +298,58 @@ describe("TenderGuard Dashboard", () => {
             }),
         });
       }
+      if (urlStr.includes("/rings/timeline")) {
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              available_periods: ["2024-Q1", "2024-Q2"],
+              clusters: [
+                {
+                  cluster_id: 0,
+                  member_count: 3,
+                  members: [
+                    { vendor_id: "VND-0014", name: "Acme Infra", total_wins_in_ring: 2 },
+                    { vendor_id: "VND-0026", name: "Beta Builders", total_wins_in_ring: 1 },
+                  ],
+                  total_ring_tenders: 2,
+                  total_estimated_overcharge: 5200000,
+                  events: [
+                    {
+                      tender_id: "TND-0329",
+                      published_date: "2024-06-12",
+                      quarter: "2024-Q2",
+                      department: "Public Works Department",
+                      winner_vendor_id: "VND-0014",
+                      winner_name: "Acme Infra",
+                      risk_score: 84.7,
+                      risk_level: "High",
+                      estimated_overcharge: 3389728.15,
+                      ring_bidders_count: 3,
+                    },
+                  ],
+                },
+              ],
+            }),
+        });
+      }
+      if (urlStr.includes("/graph?")) {
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              nodes: [],
+              links: [],
+              available_periods: ["2024-Q1", "2024-Q2"],
+              period_summary: {
+                up_to_period: null,
+                tenders_count: 650,
+                active_nodes: 16,
+                active_edges: 26,
+              },
+            }),
+        });
+      }
       return Promise.resolve({ ok: true, json: () => Promise.resolve({ nodes: [], links: [] }) });
     });
   });
@@ -218,8 +357,9 @@ describe("TenderGuard Dashboard", () => {
   it("renders stats, filters tenders by risk_level, and opens evidence panel", async () => {
     render(<App />);
 
-    // Stats and initial tender rows render
+    // Stats and initial tender rows render (including Est. Flagged Overcharge KPI)
     expect(await screen.findByText("650")).toBeInTheDocument();
+    expect(screen.getByText("Est. Flagged Overcharge")).toBeInTheDocument();
     expect(await screen.findByText("TND-0329")).toBeInTheDocument();
     expect(screen.getByText("TND-0001")).toBeInTheDocument();
 
@@ -232,9 +372,12 @@ describe("TenderGuard Dashboard", () => {
     });
     expect(screen.getByText("TND-0329")).toBeInTheDocument();
 
-    // Click TND-0329 -> evidence panel populates with bids, anomaly drivers, Auditor Review & Export Case Dossier
+    // Click TND-0329 -> evidence panel populates with Fiscal Impact, bids, anomaly drivers, Auditor Review & Export Case Dossier
     fireEvent.click(screen.getByText("TND-0329"));
     expect(await screen.findByText("VND-0014")).toBeInTheDocument();
+    expect(screen.getByText("Winning Bid")).toBeInTheDocument();
+    expect(screen.getByText("Competitive Baseline")).toBeInTheDocument();
+    expect(screen.getByText(/\+9\.5%/)).toBeInTheDocument();
     expect(screen.getByText(/avg_bidder_cooccurrence/)).toBeInTheDocument();
     expect(screen.getByLabelText("Auditor Review Status")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Save Review/i })).toBeInTheDocument();
@@ -244,12 +387,31 @@ describe("TenderGuard Dashboard", () => {
       expect.stringContaining("/tenders/TND-0329/dossier")
     );
 
+    // What-If Bid Simulator expands, runs simulation, and renders Before -> After banner
+    const simToggle = screen.getByRole("button", { name: /What-If Bid Simulator/i });
+    expect(simToggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(simToggle);
+    expect(simToggle).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(screen.getByRole("button", { name: /Run Simulation/i }));
+    expect(await screen.findByText("-56.3")).toBeInTheDocument();
+    expect(screen.getByText(/lowered Risk Score from 84\.7 \(High\) to 28\.4 \(Low\)/)).toBeInTheDocument();
+    expect(screen.getByText(/Cleared: rotating_winners/)).toBeInTheDocument();
+
     // Review Status filter dropdown is present
     expect(screen.getByLabelText("Review Status")).toBeInTheDocument();
 
     // Export Audit CSV link reflects active High risk filter
     const exportLink = screen.getByRole("link", { name: /Export Audit CSV/i });
     expect(exportLink).toHaveAttribute("href", expect.stringContaining("/export?risk_level=High"));
+
+    // AI Re-Rank (Auditor Feedback) toggle activates feedback re-ranking and renders delta pills & reasons
+    const rerankBtn = screen.getByRole("button", { name: /AI Re-Rank \(Auditor Feedback\)/i });
+    expect(rerankBtn).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(rerankBtn);
+    expect(await screen.findByText("2 Escalated · 1 Cleared")).toBeInTheDocument();
+    expect(screen.getByText("91.1")).toBeInTheDocument();
+    expect(screen.getByText("+6.4")).toBeInTheDocument();
+    expect(screen.getByText(/Similar to 2 Escalated tender\(s\)/)).toBeInTheDocument();
 
     // Upload Dataset button opens the Upload modal
     fireEvent.click(screen.getByRole("button", { name: /Upload Dataset/i }));
@@ -260,9 +422,19 @@ describe("TenderGuard Dashboard", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Vendors$/i }));
     expect(await screen.findByText("Acme Infra")).toBeInTheDocument();
 
-    // Analytics tab renders Risk Score Distribution and Department Risk Breakdown
+    // Analytics tab renders Risk Score Distribution, Department Risk Breakdown & Est. Overcharge columns
     fireEvent.click(screen.getByRole("button", { name: /^Analytics$/i }));
     expect(await screen.findByText("Risk Score Distribution (0–100)")).toBeInTheDocument();
     expect(screen.getByText("Department Risk Breakdown")).toBeInTheDocument();
+    expect(screen.getAllByText("Est. Overcharge").length).toBeGreaterThanOrEqual(3);
+
+    // Vendor Network tab renders Temporal Replay controls and Suspicious Ring Win-Rotation Timeline
+    fireEvent.click(screen.getByRole("button", { name: /^Vendor Network$/i }));
+    expect(await screen.findByLabelText("Temporal Ring Replay")).toBeInTheDocument();
+    expect(screen.getByLabelText("Replay Quarter Slider")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Play$/i })).toBeInTheDocument();
+    expect(await screen.findByText("Suspicious Ring Win-Rotation Timeline")).toBeInTheDocument();
+    expect(screen.getByText(/Cluster C0/)).toBeInTheDocument();
+    expect(screen.getByText("TND-0329")).toBeInTheDocument();
   });
 });

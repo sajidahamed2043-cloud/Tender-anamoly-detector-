@@ -1,6 +1,6 @@
 # TenderGuard — Live Demo Script & Examiner Viva Q&A Guide
 
-This guide equips the presenter to run a crisp **5-minute live demonstration** of TenderGuard and answer **12 tough technical and statistical viva questions** backed by exact codebase design choices and verified Module 6 evaluation metrics.
+This guide equips the presenter to run a crisp **5-minute live demonstration** (plus a **90-second Forensic Novelties extension**) of TenderGuard and answer **14 tough technical and statistical viva questions** backed by exact codebase design choices and verified Module 6 evaluation metrics.
 
 ---
 
@@ -92,7 +92,17 @@ Open `http://localhost:5173` in the browser (and optionally mention Swagger API 
 
 ---
 
-## Part 2: Tough Examiner / Viva Q&A (12 Questions)
+### Bonus 90-Second Extension — Forensic Novelties Demo
+Use this quick add-on whenever the panel asks *"What makes TenderGuard go beyond a standard anomaly dashboard?"*:
+
+1. **Active Learning AI Re-Rank (~20 seconds):** Right after saving an `Escalated` review in Step 3, toggle **AI Re-Rank (Auditor Feedback)** ON in the `Tenders` toolbar (`GET /tenders?use_feedback=true`). Point to the live `1 Escalated · 0 Cleared` pill, the `Adj. Score` column, and the red `+delta` badges boosting unreviewed tenders with high cosine similarity in standardized 13-feature space.
+2. **Counterfactual "What-If" Bid Simulator (~25 seconds):** In the open Evidence Panel, expand **What-If Bid Simulator**, check **Drop** on a suspected cover bidder (or lower a bid price), and click **Run Simulation** (`POST /tenders/{tender_id}/simulate`). Show the Before → After banner (`Original Score/Level → Simulated Score/Level`, cleared red flags, and plain-English summary) and note that the live store is completely untouched.
+3. **Estimated Public Overcharge / Fiscal Impact (~20 seconds):** Point to the **Est. Flagged Overcharge** KPI card in the top bar (`GET /stats`), the **Fiscal Impact** callout (`Winning Bid` vs. `Competitive Baseline` vs. `Est. Overcharge (+X.X%)`) inside the Evidence Panel, and the **Est. Overcharge** column in the Analytics tab.
+4. **Temporal Ring Replay & Win-Rotation Timeline (~25 seconds):** On the **Vendor Network** tab, click **Play** on the **Temporal Ring Replay** bar (`GET /graph?up_to_period=YYYY-Q#`) so the panel watches suspicious rings assemble quarter by quarter, then scroll to **Suspicious Ring Win-Rotation Timeline** (`GET /rings/timeline`) to show alternating color-coded winner pills across chronological tenders.
+
+---
+
+## Part 2: Tough Examiner / Viva Q&A (14 Questions)
 
 ### Q1. Why did you use synthetic data instead of real government procurement data?
 Real-world public procurement portals do not publish ground-truth collusion labels: cartels are covert, confirmed cases are rare and legally confidential, and unprosecuted tenders cannot safely be assumed clean. Without ground truth, you cannot compute unbiased recall, precision, or false positive rates across collusion types. Module 1 (`tenderguard.data_generator`) solves this by synthesizing realistic multi-department procurement corpora (`500` clean tenders, `120` vendors) with controlled injection of four canonical bid-rigging schemes (`bid_rotation`, `cover_bidding`, `identical_pricing`, `fixed_ring`). We explicitly document the synthetic-to-real gap in Section 5 of `docs/EVALUATION_CHAPTER.md` and design Module 5's `POST /upload` endpoint so agencies can ingest real CSVs directly.
@@ -163,3 +173,13 @@ This separation preserves **module independence, reproducibility, and zero-mutat
 
 ### Q12. How does TenderGuard behave on locked-down Windows machines if `scikit-learn` DLLs are blocked?
 In `tenderguard/anomaly_detection/isolation_forest.py`, we wrap `sklearn.ensemble.IsolationForest` with a verified **pure-NumPy fallback implementing the exact Liu, Ting, and Zhou (2008) Isolation Forest algorithm** (including BST average path length $c(n)$, recursive Isolation Trees, and identical `fit` / `score_samples` / `decision_function` / `predict` interface). If importing `scikit-learn` fails due to enterprise Windows Application Control / DLL blocks, TenderGuard logs a clear notice and seamlessly falls back to `numpy_fallback` without crashing. All formal benchmark runs in `reports/evaluation/` used the primary `sklearn` backend, and the NumPy fallback is independently unit-tested for path-length accuracy, determinism, and outlier separation (`tests/test_anomaly_detection.py`).
+
+---
+
+### Q13. How does Active Learning Re-Ranking (`use_feedback=true`) learn from auditors without touching `labels.csv`?
+Implemented in `tenderguard/api/feedback_ranker.py`, it uses **only** the 13 observable, label-free Module 3 features (`FEATURE_COLUMNS`, z-score standardized) and the human auditor's live SQLite review decisions (`Escalated` = positive feedback, `Cleared` = negative feedback). For each tender, it computes leave-one-out cosine similarity to the standardized `Escalated` and `Cleared` centroids (excluding the tender itself), applies a bounded `feedback_delta` capped to `[-15.0, +15.0]` so feedback refines queue priority without overriding extreme base risk scores, and attaches a transparent `feedback_reason` (e.g., *"Similar to 2 Escalated tender(s) (cosine=0.84)"*). Ground-truth `labels.csv` is never read.
+
+---
+
+### Q14. How does the Fiscal Impact Estimator compute public overcharge without knowing which tenders are truly clean?
+Implemented in `tenderguard/api/fiscal_impact.py`, it constructs a purely **unsupervised empirical competitive baseline** using only tenders predicted as `risk_level == "Low"` by Module 3—never `labels.csv`. It computes the median `win_price / estimated_cost` ratio hierarchically: `(category, district)` when group size ≥ 5, falling back to `category` (≥ 5), and finally the global `Low`-risk median. Each tender's `estimated_overcharge` is `max(0.0, win_price - estimated_cost * baseline_ratio)`, giving auditors an immediately interpretable, leak-free estimate of financial exposure across `/stats`, `/tenders`, `/analytics`, `/export`, and the HTML Case Dossier.

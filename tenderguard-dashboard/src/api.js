@@ -51,12 +51,23 @@ export function fetchVendors(params = {}) {
   return fetchJson(`/vendors?${qs.toString()}`);
 }
 
-export function fetchGraph({ suspiciousOnly = true, minWeight = null } = {}) {
+export function fetchGraph({
+  suspiciousOnly = true,
+  minWeight = null,
+  upToPeriod = null,
+} = {}) {
   const qs = new URLSearchParams({ suspicious_only: String(suspiciousOnly) });
   if (minWeight && Number(minWeight) > 1) {
     qs.set("min_weight", String(minWeight));
   }
+  if (upToPeriod) {
+    qs.set("up_to_period", String(upToPeriod));
+  }
   return fetchJson(`/graph?${qs.toString()}`);
+}
+
+export function fetchRingsTimeline() {
+  return fetchJson("/rings/timeline");
 }
 
 export function uploadDataset({ tendersFile, bidsFile, vendorsFile }) {
@@ -89,4 +100,12 @@ export function getExportUrl(riskLevel = "", reviewStatus = "") {
 
 export function getDossierUrl(tenderId) {
   return `${API_BASE}/tenders/${encodeURIComponent(tenderId)}/dossier`;
+}
+
+export function simulateTender(tenderId, bids) {
+  return fetchJson(`/tenders/${encodeURIComponent(tenderId)}/simulate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ bids }),
+  });
 }

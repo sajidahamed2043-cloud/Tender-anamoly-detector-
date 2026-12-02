@@ -38,7 +38,7 @@
 
 ### Zero-Label-Leakage Guarantee
 - `labels.csv` is generated as a completely separate file and is **never** read by Modules 2–5.
-- `tenderguard.api` explicitly rejects (`HTTP 400`) any uploaded CSV containing `is_collusive` or `pattern_type`, and all endpoints (`/tenders`, `/vendors`, `/graph`, `/stats`, `/analytics`, `/export`, `/tenders/{id}/dossier`) omit all ground-truth fields.
+- `tenderguard.api` explicitly rejects (`HTTP 400`) any uploaded CSV containing `is_collusive` or `pattern_type`, and all endpoints (`/tenders`, `/tenders/{id}/simulate`, `/tenders/{id}/dossier`, `/vendors`, `/graph`, `/rings/timeline`, `/stats`, `/analytics`, `/export`) omit all ground-truth fields.
 - In Module 1, clean and collusive tenders share the exact same metadata distributions and are randomly shuffled before sequential `tender_id` assignment.
 
 ---
@@ -46,30 +46,37 @@
 ## Audit Dashboard & API Features (Module 5)
 
 ### Four Dashboard Tabs (`tenderguard-dashboard/`)
-1. **Tenders & Evidence** — Filterable (`department`, `risk_level`, `review_status`, `vendor_id`, `min_score`), sortable, paginated tender table paired with a full Evidence Panel:
+1. **Tenders & Evidence** — Filterable (`department`, `risk_level`, `review_status`, `vendor_id`, `min_score`), sortable (including `estimated_overcharge`), paginated tender table paired with a full Evidence Panel:
+   - **AI Re-Rank (Auditor Feedback):** Human-in-the-Loop active learning toggle (`GET /tenders?use_feedback=true`, `feedback_ranker.py`) that learns in real time from `Escalated` and `Cleared` reviews via leave-one-out cosine similarity in standardized 13-feature Module 3 space (bounded `[-15, +15]` delta), displaying `Adj. Score`, `±delta` pills, and plain-English reasons.
+   - **What-If Bid Simulator:** Collapsible counterfactual simulator (`POST /tenders/{tender_id}/simulate`, `simulator.py`) letting auditors drop suspected cover bidders or adjust bid prices on a cloned dataset and view Before → After Risk Score, Risk Level, and cleared/added red flags without mutating live store state.
+   - **Fiscal Impact Callout:** Unsupervised public overcharge estimate (`fiscal_impact.py`) showing `Winning Bid`, `Competitive Baseline` (derived strictly from predicted `Low`-risk empirical medians), and `Est. Overcharge (+X.X%)`.
    - **Auditor Review (SQLite-persisted):** Set review status (`Unreviewed`, `Under Review`, `Escalated`, `Cleared`) and record notes via `PATCH /tenders/{tender_id}/review`.
-   - **Export Case Dossier:** One-click download of a self-contained, XSS-escaped, `@media print`-ready HTML audit brief (`GET /tenders/{tender_id}/dossier`).
-   - **Export Audit CSV:** Bulk CSV export (`GET /export`) honoring active `risk_level` and `review_status` filters.
+   - **Export Case Dossier:** One-click download of a self-contained, XSS-escaped, `@media print`-ready HTML audit brief (`GET /tenders/{tender_id}/dossier`) including the Fiscal Impact summary block.
+   - **Export Audit CSV:** Bulk CSV export (`GET /export`) honoring active `risk_level` and `review_status` filters, including `estimated_overcharge`.
 2. **Vendors** — Searchable, sortable, paginated Vendor Directory (`GET /vendors`) with a `Suspicious Only` toggle and side panel showing vendor risk metrics plus **Linked Tenders** (click any tender to jump straight to its evidence panel).
-3. **Vendor Network** — Interactive Cytoscape.js co-bidding ring graph (`GET /graph`, defaulting to `suspicious_only=true` for readability, with `Fit View`, `Reset Selection`, and full-graph `min_weight` controls).
-4. **Analytics** — Macro-level executive view (`GET /analytics`) with 10-bin Risk Score Distribution histogram, Module 2 Rule Screen Triggers breakdown, and Department / Category / District Risk Breakdown tables (including flagged rate and total flagged estimated spend).
-- **Live Dataset Upload:** Top-bar **Upload Dataset** modal submits replacement `tenders.csv`, `bids.csv`, and `vendors.csv` to `POST /upload`, validates schemas (rejecting label columns), recomputes Modules 2–4, resets stale reviews, and refreshes all tabs.
+3. **Vendor Network** — Interactive Cytoscape.js co-bidding ring graph (`GET /graph`, defaulting to `suspicious_only=true` for readability, with `Fit View`, `Reset Selection`, and full-graph `min_weight` controls), paired with:
+   - **Temporal Ring Replay:** Quarter-by-quarter cumulative replay bar (`GET /graph?up_to_period=YYYY-Q#`, `temporal_rings.py`) with range slider, **Play / Pause** auto-advance, and live tender/edge counts.
+   - **Suspicious Ring Win-Rotation Timeline:** Cluster selector (`GET /rings/timeline`) displaying color-coded chronological winning-vendor sequences and one-click drill-down to **Tenders & Evidence**.
+4. **Analytics** — Macro-level executive view (`GET /analytics`) with 10-bin Risk Score Distribution histogram, Module 2 Rule Screen Triggers breakdown, and Department / Category / District Risk Breakdown tables (including flagged rate, total flagged estimated spend, and **Est. Overcharge**).
+- **Live Dataset Upload:** Top-bar **Upload Dataset** modal submits replacement `tenders.csv`, `bids.csv`, and `vendors.csv` to `POST /upload`, validates schemas (rejecting label columns), recomputes Modules 2–4 and fiscal baselines, resets stale reviews, and refreshes all tabs.
 
 ### API Endpoints (`tenderguard.api`)
 
 | Method & Path | Description |
 | --- | --- |
-| `GET /tenders` | Paginated, sortable tender list with `department`, `risk_level`, `review_status`, `vendor_id`, `min_score`, `max_score` filters |
-| `GET /tenders/{tender_id}` | Full evidence panel: enriched bids, 4 rule screen outputs, Isolation Forest anomaly score/drivers, bidder cluster summary, and SQLite review state |
+| `GET /tenders` | Paginated, sortable tender list (`department`, `risk_level`, `review_status`, `vendor_id`, `min_score`, `max_score`, `sort_by=estimated_overcharge`, and `use_feedback=true` for Active Learning re-ranking) |
+| `GET /tenders/{tender_id}` | Full evidence panel: enriched bids, 4 rule screen outputs, Isolation Forest anomaly score/drivers, `fiscal_impact` estimate, bidder cluster summary, and SQLite review state |
+| `POST /tenders/{tender_id}/simulate` | Stateless counterfactual "What-If" bid simulator (drop bidders or edit prices without mutating live store; returns `original`, `simulated`, `delta`, and plain-English `summary`) |
 | `PATCH /tenders/{tender_id}/review` | Persist auditor `review_status` (`Unreviewed` / `Under Review` / `Escalated` / `Cleared`) and `auditor_notes` to `data/audit_reviews.db` |
-| `GET /tenders/{tender_id}/dossier` | Download self-contained, print-ready, XSS-safe HTML Case Dossier (`tenderguard_dossier_{tender_id}.html`) |
+| `GET /tenders/{tender_id}/dossier` | Download self-contained, print-ready, XSS-safe HTML Case Dossier (`tenderguard_dossier_{tender_id}.html`) with Fiscal Impact summary |
 | `GET /vendors` | Paginated, searchable, sortable Vendor Directory (`suspicious_only`, `search`, `sort_by`, `order`) |
 | `GET /vendors/{vendor_id}` | Vendor network risk profile plus `recent_tenders` and `flagged_tenders` lists |
-| `GET /graph` | NetworkX node-link JSON (`suspicious_only=true` default; optional `min_weight`) |
-| `GET /stats` | Summary KPIs: total tenders/vendors, counts by `risk_level` and `review_status`, suspicious clusters, and top departments |
-| `GET /analytics` | Macro risk breakdowns by `department`, `category`, `district`, 10-bin `score_distribution`, and `rule_trigger_counts` |
-| `GET /export` | Stream downloadable `tenderguard_audit_report.csv` (optional `risk_level` & `review_status` filters; zero label columns) |
-| `POST /upload` | Multipart upload of `tenders_file`, `bids_file`, `vendors_file` CSVs; validates schemas, rejects label leakage, recomputes Modules 2–4 |
+| `GET /graph` | NetworkX node-link JSON (`suspicious_only=true` default; optional `min_weight` and `up_to_period=YYYY-Q#` cumulative replay filter + `available_periods` / `period_summary`) |
+| `GET /rings/timeline` | Chronological win-rotation timelines and member win counts for every detected suspicious cluster (`available_periods` + `clusters`) |
+| `GET /stats` | Summary KPIs: total tenders/vendors, counts by `risk_level` and `review_status`, `total_flagged_overcharge`, `high_risk_overcharge`, suspicious clusters, and top departments |
+| `GET /analytics` | Macro risk breakdowns by `department`, `category`, `district` (including `estimated_overcharge`), 10-bin `score_distribution`, and `rule_trigger_counts` |
+| `GET /export` | Stream downloadable `tenderguard_audit_report.csv` (optional `risk_level` & `review_status` filters; includes `estimated_overcharge`; zero label columns) |
+| `POST /upload` | Multipart upload of `tenders_file`, `bids_file`, `vendors_file` CSVs; validates schemas, rejects label leakage, recomputes Modules 2–4 and fiscal baselines |
 
 ---
 

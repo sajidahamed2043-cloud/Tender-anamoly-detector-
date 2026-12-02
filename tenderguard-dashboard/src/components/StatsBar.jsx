@@ -16,6 +16,7 @@ export default function StatsBar({ stats }) {
     (reviewCounts.Escalated || 0) +
     (reviewCounts.Cleared || 0);
   const topDept = (stats.top_departments_by_risk || [])[0];
+  const flaggedOvercharge = Number(stats.total_flagged_overcharge || 0);
 
   return (
     <section className="stats-grid" aria-label="Audit Summary Statistics">
@@ -33,6 +34,14 @@ export default function StatsBar({ stats }) {
         <div className="stat-label">Medium Risk</div>
         <div className="stat-value" style={{ color: "#b45309" }}>
           {byLevel.Medium}
+        </div>
+      </div>
+      <div className="stat-card">
+        <div className="stat-label">Est. Flagged Overcharge</div>
+        <div className="stat-value" style={{ color: "#b91c1c", fontSize: "19px" }}>
+          {flaggedOvercharge.toLocaleString(undefined, {
+            maximumFractionDigits: 0,
+          })}
         </div>
       </div>
       <div className="stat-card">

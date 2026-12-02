@@ -17,6 +17,7 @@ def render_tender_dossier_html(detail: dict[str, Any]) -> str:
     bids = detail.get("bids", [])
     rule_screens = detail.get("rule_screens", [])
     anomaly = detail.get("anomaly", {})
+    fiscal = detail.get("fiscal_impact") or {}
     review = detail.get("review") or {
         "review_status": tender.get("review_status", "Unreviewed"),
         "auditor_notes": tender.get("auditor_notes", ""),
@@ -84,6 +85,13 @@ def render_tender_dossier_html(detail: dict[str, Any]) -> str:
         else '<span class="badge badge-low">Normal</span>'
     )
     anom_drivers = _esc(anomaly.get("top_anomaly_features") or "None")
+
+    win_price = float(fiscal.get("win_price", 0.0))
+    expected_win_price = float(fiscal.get("expected_win_price", 0.0))
+    est_overcharge = float(fiscal.get("estimated_overcharge", 0.0))
+    overcharge_pct = float(fiscal.get("overcharge_pct", 0.0))
+    baseline_ratio = float(fiscal.get("baseline_ratio", 0.0))
+    baseline_scope = _esc(fiscal.get("baseline_scope") or "global")
 
     return f"""<!doctype html>
 <html lang="en">
@@ -199,13 +207,20 @@ def render_tender_dossier_html(detail: dict[str, Any]) -> str:
       <div class="meta-item"><div class="meta-label">Closing Date</div><div class="meta-val">{_esc(tender.get('closing_date'))}</div></div>
     </div>
 
-    <h2>2. Auditor Review</h2>
+    <h2>2. Estimated Public Overcharge (Fiscal Impact)</h2>
+    <div class="meta-grid">
+      <div class="meta-item"><div class="meta-label">Winning Bid</div><div class="meta-val">{win_price:,.2f}</div></div>
+      <div class="meta-item"><div class="meta-label">Competitive Baseline ({baseline_scope}, {baseline_ratio:.4f}x)</div><div class="meta-val">{expected_win_price:,.2f}</div></div>
+      <div class="meta-item"><div class="meta-label">Estimated Overcharge</div><div class="meta-val" style="color:#b91c1c;">{est_overcharge:,.2f} (+{overcharge_pct:.1f}%)</div></div>
+    </div>
+
+    <h2>3. Auditor Review</h2>
     <div class="review-box">
       <div><strong>Review Status:</strong> {review_status} &nbsp;|&nbsp; <span class="muted">Last Updated: {updated_at}</span></div>
       <div style="margin-top:6px;"><strong>Auditor Notes:</strong><br>{notes_html}</div>
     </div>
 
-    <h2>3. Rule-Based Red Flags &amp; Isolation Forest Drivers</h2>
+    <h2>4. Rule-Based Red Flags &amp; Isolation Forest Drivers</h2>
     <table>
       <thead>
         <tr>
@@ -224,7 +239,7 @@ def render_tender_dossier_html(detail: dict[str, Any]) -> str:
       <strong>Top Anomaly Drivers:</strong> <code>{anom_drivers}</code>
     </div>
 
-    <h2>4. Bids &amp; Co-Bidding Cluster Membership ({len(bids)} Bids)</h2>
+    <h2>5. Bids &amp; Co-Bidding Cluster Membership ({len(bids)} Bids)</h2>
     <table>
       <thead>
         <tr>

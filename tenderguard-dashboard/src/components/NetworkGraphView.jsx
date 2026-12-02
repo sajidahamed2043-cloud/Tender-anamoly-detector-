@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import cytoscape from "cytoscape";
 
 const CLUSTER_COLORS = [
@@ -12,8 +12,25 @@ const CLUSTER_COLORS = [
   "#6b7280",
 ];
 
+const VENDOR_PILL_STYLES = [
+  { bg: "#dbeafe", fg: "#1d4ed8", border: "#93c5fd" },
+  { bg: "#fce7f3", fg: "#be185d", border: "#f9a8d4" },
+  { bg: "#dcfce7", fg: "#15803d", border: "#86efac" },
+  { bg: "#fef3c7", fg: "#b45309", border: "#fcd34d" },
+  { bg: "#ede9fe", fg: "#6d28d9", border: "#c4b5fd" },
+  { bg: "#cffafe", fg: "#0e7490", border: "#67e8f9" },
+  { bg: "#ffedd5", fg: "#c2410c", border: "#fdba74" },
+  { bg: "#fee2e2", fg: "#b91c1c", border: "#fca5a5" },
+];
+
 function colorForCluster(clusterId) {
   return CLUSTER_COLORS[Math.abs(Number(clusterId || 0)) % CLUSTER_COLORS.length];
+}
+
+function formatCurrency(val) {
+  return Number(val || 0).toLocaleString(undefined, {
+    maximumFractionDigits: 0,
+  });
 }
 
 export default function NetworkGraphView({
@@ -23,6 +40,10 @@ export default function NetworkGraphView({
   onToggleSuspiciousOnly,
   minWeight,
   onChangeMinWeight,
+  upToPeriod,
+  onChangeUpToPeriod,
+  ringsTimeline,
+  ringsTimelineLoading,
   selectedVendor,
   vendorLoading,
   onSelectVendor,
@@ -31,6 +52,94 @@ export default function NetworkGraphView({
 }) {
   const containerRef = useRef(null);
   const cyRef = useRef(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [selectedClusterId, setSelectedClusterId] = useState(null);
+
+  const availablePeriods = useMemo(
+    () => graphData?.available_periods || ringsTimeline?.available_periods || [],
+    [graphData, ringsTimeline]
+  );
+
+  const sliderMax = availablePeriods.length;
+  const sliderValue = useMemo(() => {
+    if (!upToPeriod || availablePeriods.length === 0) return sliderMax;
+    const idx = availablePeriods.indexOf(upToPeriod);
+    return idx >= 0 ? idx : sliderMax;
+  }, [upToPeriod, availablePeriods, sliderMax]);
+
+  // Auto-advance quarter-by-quarter when Play is active
+  useEffect(() => {
+    if (!isPlaying || availablePeriods.length === 0) return;
+    const timer = setInterval(() => {
+      onChangeUpToPeriod((prev) => {
+        if (!prev) return availablePeriods[0];
+        const idx = availablePeriods.indexOf(prev);
+        if (idx < 0 || idx >= availablePeriods.length - 1) {
+          setIsPlaying(false);
+          return availablePeriods[availablePeriods.length - 1];
+        }
+        return availablePeriods[idx + 1];
+      });
+    }, 900);
+    return () => clearInterval(timer);
+  }, [isPlaying, availablePeriods, onChangeUpToPeriod]);
+
+  const clusters = useMemo(() => ringsTimeline?.clusters || [], [ringsTimeline]);
+
+  useEffect(() => {
+    if (clusters.length === 0) {
+      setSelectedClusterId(null);
+      return;
+    }
+    const exists = clusters.some((c) => c.cluster_id === selectedClusterId);
+    if (!exists) {
+      setSelectedClusterId(clusters[0].cluster_id);
+    }
+  }, [clusters, selectedClusterId]);
+
+  const activeCluster = useMemo(
+    () => clusters.find((c) => c.cluster_id === selectedClusterId) || clusters[0] || null,
+    [clusters, selectedClusterId]
+  );
+
+  const vendorColorMap = useMemo(() => {
+    const map = {};
+    if (!activeCluster) return map;
+    const orderedIds = [
+      ...(activeCluster.members || []).map((m) => m.vendor_id),
+      ...(activeCluster.events || []).map((e) => e.winner_vendor_id),
+    ];
+    let nextIdx = 0;
+    orderedIds.forEach((vid) => {
+      if (vid && !map[vid]) {
+        map[vid] = VENDOR_PILL_STYLES[nextIdx % VENDOR_PILL_STYLES.length];
+        nextIdx += 1;
+      }
+    });
+    return map;
+  }, [activeCluster]);
+
+  const handleTogglePlay = () => {
+    if (availablePeriods.length === 0) return;
+    if (isPlaying) {
+      setIsPlaying(false);
+      return;
+    }
+    if (!upToPeriod || upToPeriod === availablePeriods[availablePeriods.length - 1]) {
+      onChangeUpToPeriod(availablePeriods[0]);
+    }
+    setIsPlaying(true);
+  };
+
+  const handleSliderChange = (e) => {
+    const val = Number(e.target.value);
+    setIsPlaying(false);
+    if (val >= availablePeriods.length) {
+      onChangeUpToPeriod(null);
+    } else {
+      onChangeUpToPeriod(availablePeriods[val]);
+    }
+  };
 
   const handleFitView = () => {
     if (cyRef.current) {
@@ -143,56 +252,240 @@ export default function NetworkGraphView({
 
   const nodeCount = graphData?.nodes?.length ?? 0;
   const edgeCount = graphData?.links?.length ?? 0;
+  const periodSummary = graphData?.period_summary || {
+    up_to_period: upToPeriod,
+    tenders_count: 0,
+    active_nodes: nodeCount,
+    active_edges: edgeCount,
+  };
+  const periodLabel = periodSummary.up_to_period
+    ? `Up to ${periodSummary.up_to_period}`
+    : "All Time";
 
   return (
     <div className="main-split">
-      <div className="panel">
-        <h2>Co-Bidding Vendor Network</h2>
-        <div className="graph-controls">
-          <label style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-            <input
-              type="checkbox"
-              checked={suspiciousOnly}
-              onChange={(e) => onToggleSuspiciousOnly(e.target.checked)}
-            />
-            Suspicious clusters only (recommended for readability)
-          </label>
-
-          {!suspiciousOnly && (
+      <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+        <div className="panel">
+          <h2>Co-Bidding Vendor Network</h2>
+          <div className="graph-controls">
             <label style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-              Min shared tenders:
               <input
-                type="number"
-                min="1"
-                max="20"
-                value={minWeight}
-                onChange={(e) => onChangeMinWeight(Number(e.target.value) || 1)}
-                style={{ width: "60px", padding: "3px 6px" }}
+                type="checkbox"
+                checked={suspiciousOnly}
+                onChange={(e) => onToggleSuspiciousOnly(e.target.checked)}
               />
+              Suspicious clusters only (recommended for readability)
             </label>
+
+            {!suspiciousOnly && (
+              <label style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                Min shared tenders:
+                <input
+                  type="number"
+                  min="1"
+                  max="20"
+                  value={minWeight}
+                  onChange={(e) => onChangeMinWeight(Number(e.target.value) || 1)}
+                  style={{ width: "60px", padding: "3px 6px" }}
+                />
+              </label>
+            )}
+
+            <button type="button" className="btn" onClick={handleFitView}>
+              Fit View
+            </button>
+            <button type="button" className="btn" onClick={handleResetSelection}>
+              Reset Selection
+            </button>
+
+            <span className="muted" style={{ marginLeft: "auto" }}>
+              Showing {nodeCount} vendors, {edgeCount} co-bidding edges
+            </span>
+          </div>
+
+          {availablePeriods.length > 0 && (
+            <div className="temporal-bar" aria-label="Temporal Ring Replay">
+              <button
+                type="button"
+                className={`btn ${isPlaying ? "btn-primary" : ""}`}
+                onClick={handleTogglePlay}
+              >
+                {isPlaying ? "Pause" : "Play"}
+              </button>
+              <label className="temporal-slider-wrap">
+                <span className="temporal-slider-label">Replay Quarter:</span>
+                <input
+                  type="range"
+                  aria-label="Replay Quarter Slider"
+                  className="temporal-slider"
+                  min={0}
+                  max={sliderMax}
+                  step={1}
+                  value={sliderValue}
+                  onChange={handleSliderChange}
+                />
+              </label>
+              <button
+                type="button"
+                className="btn"
+                disabled={!upToPeriod}
+                onClick={() => {
+                  setIsPlaying(false);
+                  onChangeUpToPeriod(null);
+                }}
+              >
+                All Time
+              </button>
+              <span className="temporal-pill">
+                {periodLabel} · {periodSummary.tenders_count} tenders ·{" "}
+                {periodSummary.active_edges} edges
+              </span>
+            </div>
           )}
 
-          <button type="button" className="btn" onClick={handleFitView}>
-            Fit View
-          </button>
-          <button type="button" className="btn" onClick={handleResetSelection}>
-            Reset Selection
-          </button>
-
-          <span className="muted" style={{ marginLeft: "auto" }}>
-            Showing {nodeCount} vendors, {edgeCount} co-bidding edges
-          </span>
+          {loading ? (
+            <p className="muted">Loading network graph...</p>
+          ) : (
+            <div
+              ref={containerRef}
+              className="graph-canvas"
+              aria-label="Co-Bidding Network Graph"
+            />
+          )}
         </div>
 
-        {loading ? (
-          <p className="muted">Loading network graph...</p>
-        ) : (
-          <div
-            ref={containerRef}
-            className="graph-canvas"
-            aria-label="Co-Bidding Network Graph"
-          />
-        )}
+        <div className="panel" aria-label="Suspicious Ring Win-Rotation Timeline">
+          <div className="panel-header-row">
+            <h2>Suspicious Ring Win-Rotation Timeline</h2>
+            {activeCluster && (
+              <span className="muted" style={{ fontSize: "12px" }}>
+                {activeCluster.total_ring_tenders} co-bid tenders · Est. Overcharge:{" "}
+                <strong style={{ color: "#b91c1c" }}>
+                  {formatCurrency(activeCluster.total_estimated_overcharge)}
+                </strong>
+              </span>
+            )}
+          </div>
+
+          {ringsTimelineLoading && !ringsTimeline ? (
+            <p className="muted">Loading ring win-rotation timelines...</p>
+          ) : clusters.length === 0 ? (
+            <p className="muted">No suspicious clusters detected in the current dataset.</p>
+          ) : (
+            <>
+              <div className="cluster-tabs" role="tablist" aria-label="Suspicious Clusters">
+                {clusters.map((c) => (
+                  <button
+                    key={c.cluster_id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeCluster?.cluster_id === c.cluster_id}
+                    className={`btn cluster-tab-btn ${
+                      activeCluster?.cluster_id === c.cluster_id ? "active" : ""
+                    }`}
+                    onClick={() => setSelectedClusterId(c.cluster_id)}
+                  >
+                    Cluster C{c.cluster_id} ({c.member_count} vendors ·{" "}
+                    {c.total_ring_tenders} tenders)
+                  </button>
+                ))}
+              </div>
+
+              {activeCluster && (
+                <>
+                  <div className="member-chips">
+                    {(activeCluster.members || []).map((m) => {
+                      const st = vendorColorMap[m.vendor_id] || VENDOR_PILL_STYLES[0];
+                      return (
+                        <span
+                          key={m.vendor_id}
+                          className="winner-pill"
+                          style={{
+                            background: st.bg,
+                            color: st.fg,
+                            borderColor: st.border,
+                          }}
+                        >
+                          {m.vendor_id} ({m.total_wins_in_ring} wins)
+                        </span>
+                      );
+                    })}
+                  </div>
+
+                  {activeCluster.events.length === 0 ? (
+                    <p className="muted">No co-bid tenders recorded for this cluster.</p>
+                  ) : (
+                    <table className="data-table" style={{ marginTop: "8px" }}>
+                      <thead>
+                        <tr>
+                          <th>Date</th>
+                          <th>Tender ID</th>
+                          <th>Winner</th>
+                          <th className="num">Ring Bidders</th>
+                          <th>Risk</th>
+                          <th className="num">Est. Overcharge</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {activeCluster.events.map((ev) => {
+                          const st =
+                            vendorColorMap[ev.winner_vendor_id] || VENDOR_PILL_STYLES[0];
+                          return (
+                            <tr
+                              key={ev.tender_id}
+                              onClick={() => onJumpToTender(ev.tender_id)}
+                            >
+                              <td style={{ whiteSpace: "nowrap" }}>
+                                {ev.published_date}{" "}
+                                <span className="muted">({ev.quarter})</span>
+                              </td>
+                              <td>
+                                <button
+                                  type="button"
+                                  className="link-btn"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onJumpToTender(ev.tender_id);
+                                  }}
+                                >
+                                  {ev.tender_id}
+                                </button>
+                              </td>
+                              <td>
+                                <span
+                                  className="winner-pill"
+                                  style={{
+                                    background: st.bg,
+                                    color: st.fg,
+                                    borderColor: st.border,
+                                  }}
+                                  title={ev.winner_name}
+                                >
+                                  {ev.winner_vendor_id}
+                                </span>
+                              </td>
+                              <td className="num">{ev.ring_bidders_count}</td>
+                              <td>
+                                <span
+                                  className={`badge badge-${ev.risk_level.toLowerCase()}`}
+                                >
+                                  {ev.risk_level}
+                                </span>
+                              </td>
+                              <td className="num" style={{ fontWeight: 600 }}>
+                                {formatCurrency(ev.estimated_overcharge)}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  )}
+                </>
+              )}
+            </>
+          )}
+        </div>
       </div>
 
       <div className="panel" aria-label="Vendor Risk Profile">

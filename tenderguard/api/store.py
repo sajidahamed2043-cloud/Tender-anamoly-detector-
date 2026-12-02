@@ -13,6 +13,11 @@ from tenderguard.anomaly_detection import (
     combine_risk_score,
     score_anomalies,
 )
+from tenderguard.api.feedback_ranker import (
+    compute_feedback_scores,
+    summarize_feedback_reviews,
+)
+from tenderguard.api.fiscal_impact import estimate_fiscal_impact
 from tenderguard.network_graph import (
     build_all_vendor_profiles,
     build_cobidding_graph,
@@ -55,6 +60,7 @@ EXPORT_COLUMNS: tuple[str, ...] = (
     "category",
     "district",
     "estimated_cost",
+    "estimated_overcharge",
     "risk_score",
     "risk_level",
     "flags_triggered",
@@ -114,6 +120,7 @@ class TenderGuardStore:
         self.anomaly_df: pd.DataFrame = pd.DataFrame()
         self.feature_df: pd.DataFrame = pd.DataFrame()
         self.risk_df: pd.DataFrame = pd.DataFrame()
+        self.fiscal_df: pd.DataFrame = pd.DataFrame()
 
         self.graph: nx.Graph = nx.Graph()
         self.clusters_df: pd.DataFrame = pd.DataFrame()
@@ -204,6 +211,9 @@ class TenderGuardStore:
             verbose=False,
         )
         self.risk_df = combine_risk_score(self.rule_df, self.anomaly_df)
+        self.fiscal_df = estimate_fiscal_impact(
+            self.tenders_df, self.bids_df, self.risk_df
+        )
 
         # Module 4: Co-bidding graph, clusters, vendor profiles, node-link JSON
         self.graph = build_cobidding_graph(self.bids_df, self.vendors_df)
@@ -282,6 +292,11 @@ class TenderGuardStore:
                 on="tender_id",
                 how="left",
             )
+            .merge(
+                self.fiscal_df,
+                on="tender_id",
+                how="left",
+            )
         )
         merged["suspicious_cluster_id"] = merged["tender_id"].map(tender_susp_cluster)
         self.merged_tenders_df = merged
@@ -331,15 +346,45 @@ class TenderGuardStore:
         page: int = 1,
         page_size: int = 20,
         reviews_map: dict[str, dict[str, Any]] | None = None,
+        use_feedback: bool = False,
     ) -> dict[str, Any]:
         df = self.merged_tenders_df.copy()
         rmap = reviews_map or {}
+        valid_tids = set(df["tender_id"].astype(str))
+        feedback_summary = summarize_feedback_reviews(rmap, valid_tids)
+        has_feedback = (
+            feedback_summary["escalated_count"] > 0
+            or feedback_summary["cleared_count"] > 0
+        )
+        feedback_active = bool(use_feedback and has_feedback)
+
         df["review_status"] = df["tender_id"].map(
             lambda tid: rmap.get(str(tid), {}).get("review_status", "Unreviewed")
         )
         df["auditor_notes"] = df["tender_id"].map(
             lambda tid: rmap.get(str(tid), {}).get("auditor_notes", "")
         )
+
+        if use_feedback:
+            base_scores = dict(
+                zip(
+                    df["tender_id"].astype(str),
+                    df["risk_score"].astype(float),
+                )
+            )
+            fb_df = compute_feedback_scores(self.feature_df, base_scores, rmap)
+            df = df.merge(fb_df, on="tender_id", how="left")
+            df["adjusted_risk_score"] = (
+                df["adjusted_risk_score"].fillna(df["risk_score"]).astype(float)
+            )
+            df["feedback_delta"] = df["feedback_delta"].fillna(0.0).astype(float)
+            df["feedback_reason"] = df["feedback_reason"].fillna("").astype(str)
+        else:
+            df["adjusted_risk_score"] = df["risk_score"].astype(float)
+            df["feedback_delta"] = 0.0
+            df["feedback_reason"] = ""
+
+        score_col = "adjusted_risk_score" if use_feedback else "risk_score"
 
         if department:
             df = df[df["department"].str.lower() == department.strip().lower()]
@@ -356,14 +401,26 @@ class TenderGuardStore:
             }
             df = df[df["tender_id"].isin(matching_tids)]
         if min_score is not None:
-            df = df[df["risk_score"] >= float(min_score)]
+            df = df[df[score_col] >= float(min_score)]
         if max_score is not None:
-            df = df[df["risk_score"] <= float(max_score)]
+            df = df[df[score_col] <= float(max_score)]
 
-        allowed_sorts = {"risk_score", "estimated_cost", "published_date", "tender_id"}
+        allowed_sorts = {
+            "risk_score",
+            "estimated_cost",
+            "estimated_overcharge",
+            "published_date",
+            "tender_id",
+        }
         sort_col = sort_by if sort_by in allowed_sorts else "risk_score"
         ascending = sort_dir.lower() == "asc"
-        df = df.sort_values([sort_col, "tender_id"], ascending=[ascending, True])
+        if sort_col == "risk_score" and use_feedback:
+            df = df.sort_values(
+                ["adjusted_risk_score", "risk_score", "tender_id"],
+                ascending=[ascending, ascending, True],
+            )
+        else:
+            df = df.sort_values([sort_col, "tender_id"], ascending=[ascending, True])
 
         total = int(len(df))
         total_pages = max(1, (total + page_size - 1) // page_size)
@@ -388,9 +445,14 @@ class TenderGuardStore:
                     "category": str(r.category),
                     "district": str(r.district),
                     "estimated_cost": float(r.estimated_cost),
+                    "estimated_overcharge": float(r.estimated_overcharge),
+                    "overcharge_pct": float(r.overcharge_pct),
                     "published_date": str(r.published_date),
                     "closing_date": str(r.closing_date),
                     "risk_score": float(r.risk_score),
+                    "adjusted_risk_score": float(r.adjusted_risk_score),
+                    "feedback_delta": float(r.feedback_delta),
+                    "feedback_reason": str(r.feedback_reason),
                     "risk_level": str(r.risk_level),
                     "flags_triggered": flags,
                     "flags_summary": flags_summary,
@@ -406,6 +468,8 @@ class TenderGuardStore:
             "page": page,
             "page_size": page_size,
             "total_pages": total_pages,
+            "feedback_active": feedback_active,
+            "feedback_summary": feedback_summary,
             "items": items,
         }
 
@@ -510,12 +574,22 @@ class TenderGuardStore:
                 }
             )
 
+        fiscal_impact = {
+            "win_price": float(r["win_price"]),
+            "expected_win_price": float(r["expected_win_price"]),
+            "estimated_overcharge": float(r["estimated_overcharge"]),
+            "overcharge_pct": float(r["overcharge_pct"]),
+            "baseline_ratio": float(r["baseline_ratio"]),
+            "baseline_scope": str(r["baseline_scope"]),
+        }
+
         return {
             "tender": tender_info,
             "bids": bids_list,
             "rule_screens": rule_screens_list,
             "anomaly": anomaly_info,
             "bidder_clusters": bidder_clusters,
+            "fiscal_impact": fiscal_impact,
         }
 
     def query_vendors(
@@ -748,6 +822,14 @@ class TenderGuardStore:
         susp_vendors = int(
             self.vendor_profiles_df["in_suspicious_cluster"].astype(bool).sum()
         )
+        flagged_mask = df["risk_level"].isin(["High", "Medium"])
+        high_mask = df["risk_level"] == "High"
+        total_flagged_overcharge = round(
+            float(df.loc[flagged_mask, "estimated_overcharge"].sum()), 2
+        )
+        high_risk_overcharge = round(
+            float(df.loc[high_mask, "estimated_overcharge"].sum()), 2
+        )
 
         return {
             "total_tenders": int(len(df)),
@@ -756,6 +838,8 @@ class TenderGuardStore:
             "review_counts": review_counts,
             "suspicious_clusters_count": susp_clusters,
             "suspicious_vendors_count": susp_vendors,
+            "total_flagged_overcharge": total_flagged_overcharge,
+            "high_risk_overcharge": high_risk_overcharge,
             "risk_cutoffs": {
                 "medium": self.risk_df.attrs.get("medium_cutoff"),
                 "high": self.risk_df.attrs.get("high_cutoff"),
@@ -806,6 +890,9 @@ class TenderGuardStore:
                 flagged_spend = round(
                     float(grp.loc[flagged_mask, "estimated_cost"].sum()), 2
                 )
+                est_overcharge = round(
+                    float(grp.loc[flagged_mask, "estimated_overcharge"].sum()), 2
+                )
                 avg_score = round(float(grp["risk_score"].mean()), 2) if total > 0 else 0.0
                 rows.append(
                     {
@@ -815,6 +902,7 @@ class TenderGuardStore:
                         "medium_risk_count": med_cnt,
                         "flagged_rate": flagged_rate,
                         "flagged_spend": flagged_spend,
+                        "estimated_overcharge": est_overcharge,
                         "avg_risk_score": avg_score,
                     }
                 )

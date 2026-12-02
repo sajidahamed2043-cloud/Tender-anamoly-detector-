@@ -1,7 +1,16 @@
 import React, { useEffect, useState } from "react";
-import { getDossierUrl, updateTenderReview } from "../api";
+import { getDossierUrl, simulateTender, updateTenderReview } from "../api";
 
 const REVIEW_STATUSES = ["Unreviewed", "Under Review", "Escalated", "Cleared"];
+
+function initSimBids(bids) {
+  return (bids || []).map((b) => ({
+    vendor_id: b.bidder_id,
+    vendor_name: b.vendor_name,
+    bid_price: String(b.quoted_price),
+    drop: false,
+  }));
+}
 
 export default function TenderEvidencePanel({
   detail,
@@ -15,6 +24,13 @@ export default function TenderEvidencePanel({
   const [saveMessage, setSaveMessage] = useState("");
   const [saveError, setSaveError] = useState("");
 
+  // What-If Bid Simulator state
+  const [simOpen, setSimOpen] = useState(false);
+  const [simBids, setSimBids] = useState([]);
+  const [simLoading, setSimLoading] = useState(false);
+  const [simError, setSimError] = useState("");
+  const [simResult, setSimResult] = useState(null);
+
   useEffect(() => {
     if (!detail) return;
     const rev = detail.review || detail.tender || {};
@@ -22,6 +38,9 @@ export default function TenderEvidencePanel({
     setAuditorNotes(rev.auditor_notes || "");
     setSaveMessage("");
     setSaveError("");
+    setSimBids(initSimBids(detail.bids));
+    setSimResult(null);
+    setSimError("");
   }, [detail]);
 
   if (loading) {
@@ -42,7 +61,7 @@ export default function TenderEvidencePanel({
     );
   }
 
-  const { tender, bids, rule_screens, anomaly, bidder_clusters } = detail;
+  const { tender, bids, rule_screens, anomaly, bidder_clusters, fiscal_impact } = detail;
 
   const handleSaveReview = async (e) => {
     e.preventDefault();
@@ -62,6 +81,51 @@ export default function TenderEvidencePanel({
       setSaveError(err.message || "Failed to save review.");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleSimBidChange = (vendorId, field, value) => {
+    setSimBids((prev) =>
+      prev.map((row) =>
+        row.vendor_id === vendorId ? { ...row, [field]: value } : row
+      )
+    );
+    setSimError("");
+  };
+
+  const handleResetSimulation = () => {
+    setSimBids(initSimBids(bids));
+    setSimResult(null);
+    setSimError("");
+  };
+
+  const handleRunSimulation = async () => {
+    const remaining = simBids.filter((r) => !r.drop);
+    if (remaining.length < 2) {
+      setSimError("At least 2 bids must remain to run a counterfactual simulation.");
+      return;
+    }
+    for (const r of remaining) {
+      const val = Number(r.bid_price);
+      if (!Number.isFinite(val) || val <= 0) {
+        setSimError(`Bid price for ${r.vendor_id} must be greater than 0.`);
+        return;
+      }
+    }
+    setSimLoading(true);
+    setSimError("");
+    try {
+      const payload = simBids.map((r) => ({
+        vendor_id: r.vendor_id,
+        bid_price: r.drop ? null : Number(r.bid_price),
+        drop: r.drop,
+      }));
+      const res = await simulateTender(tender.tender_id, payload);
+      setSimResult(res);
+    } catch (err) {
+      setSimError(err.message || "Simulation failed.");
+    } finally {
+      setSimLoading(false);
     }
   };
 
@@ -92,6 +156,48 @@ export default function TenderEvidencePanel({
         Estimated Cost: <strong>{tender.estimated_cost.toLocaleString()}</strong> · Published:{" "}
         {tender.published_date} · Closing: {tender.closing_date}
       </p>
+
+      {fiscal_impact && (
+        <div className="fiscal-callout" aria-label="Fiscal Impact">
+          <div className="fiscal-callout-title">
+            Fiscal Impact{" "}
+            <span className="muted" style={{ fontWeight: 400 }}>
+              (Baseline: {fiscal_impact.baseline_scope}, {fiscal_impact.baseline_ratio.toFixed(3)}x)
+            </span>
+          </div>
+          <div className="fiscal-grid">
+            <div className="fiscal-metric">
+              <span className="fiscal-label">Winning Bid</span>
+              <span className="fiscal-val">
+                {Number(fiscal_impact.win_price).toLocaleString(undefined, {
+                  maximumFractionDigits: 0,
+                })}
+              </span>
+            </div>
+            <div className="fiscal-metric">
+              <span className="fiscal-label">Competitive Baseline</span>
+              <span className="fiscal-val">
+                {Number(fiscal_impact.expected_win_price).toLocaleString(undefined, {
+                  maximumFractionDigits: 0,
+                })}
+              </span>
+            </div>
+            <div className="fiscal-metric">
+              <span className="fiscal-label">Est. Overcharge</span>
+              <span
+                className={`fiscal-val ${
+                  fiscal_impact.estimated_overcharge > 0 ? "fiscal-overcharge" : ""
+                }`}
+              >
+                {Number(fiscal_impact.estimated_overcharge).toLocaleString(undefined, {
+                  maximumFractionDigits: 0,
+                })}{" "}
+                (+{Number(fiscal_impact.overcharge_pct).toFixed(1)}%)
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="evidence-section">
         <h3>Auditor Review</h3>
@@ -178,6 +284,153 @@ export default function TenderEvidencePanel({
             ))}
           </tbody>
         </table>
+      </div>
+
+      <div className="evidence-section">
+        <div className="sim-header-row">
+          <button
+            type="button"
+            className="btn sim-toggle-btn"
+            aria-expanded={simOpen}
+            onClick={() => setSimOpen((open) => !open)}
+          >
+            <span>{simOpen ? "▾" : "▸"} What-If Bid Simulator</span>
+            <span className="muted" style={{ fontSize: "11px", fontWeight: 400 }}>
+              Counterfactual check (read-only)
+            </span>
+          </button>
+        </div>
+
+        {simOpen && (
+          <div className="sim-container">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Vendor</th>
+                  <th>Bid Price</th>
+                  <th style={{ textAlign: "center" }}>Drop</th>
+                </tr>
+              </thead>
+              <tbody>
+                {simBids.map((row) => (
+                  <tr
+                    key={row.vendor_id}
+                    style={row.drop ? { opacity: 0.55 } : undefined}
+                  >
+                    <td>
+                      <strong>{row.vendor_id}</strong>{" "}
+                      <span className="muted">({row.vendor_name})</span>
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0.01"
+                        aria-label={`Simulated price for ${row.vendor_id}`}
+                        className="sim-input"
+                        value={row.bid_price}
+                        disabled={row.drop || simLoading}
+                        onChange={(e) =>
+                          handleSimBidChange(row.vendor_id, "bid_price", e.target.value)
+                        }
+                      />
+                    </td>
+                    <td style={{ textAlign: "center" }}>
+                      <input
+                        type="checkbox"
+                        aria-label={`Drop ${row.vendor_id}`}
+                        checked={row.drop}
+                        disabled={simLoading}
+                        onChange={(e) =>
+                          handleSimBidChange(row.vendor_id, "drop", e.target.checked)
+                        }
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <div className="review-actions" style={{ marginTop: "8px" }}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={simLoading}
+                onClick={handleRunSimulation}
+              >
+                {simLoading ? "Simulating..." : "Run Simulation"}
+              </button>
+              <button
+                type="button"
+                className="btn"
+                disabled={simLoading}
+                onClick={handleResetSimulation}
+              >
+                Reset
+              </button>
+              {simError && (
+                <span style={{ color: "#b91c1c", fontSize: "12px" }}>{simError}</span>
+              )}
+            </div>
+
+            {simResult && (
+              <div className="sim-banner" aria-label="Simulation Comparison">
+                <div className="sim-compare-row">
+                  <span>
+                    <strong>Original:</strong>{" "}
+                    {simResult.original.risk_score.toFixed(1)}{" "}
+                    <span
+                      className={`badge badge-${simResult.original.risk_level.toLowerCase()}`}
+                    >
+                      {simResult.original.risk_level}
+                    </span>
+                  </span>
+                  <span className="sim-arrow">→</span>
+                  <span>
+                    <strong>Simulated:</strong>{" "}
+                    {simResult.simulated.risk_score.toFixed(1)}{" "}
+                    <span
+                      className={`badge badge-${simResult.simulated.risk_level.toLowerCase()}`}
+                    >
+                      {simResult.simulated.risk_level}
+                    </span>
+                  </span>
+                  <span
+                    className={`delta-pill ${
+                      simResult.delta.risk_score_delta > 0
+                        ? "delta-pill-pos"
+                        : simResult.delta.risk_score_delta < 0
+                        ? "delta-pill-neg"
+                        : "delta-pill-neutral"
+                    }`}
+                  >
+                    {simResult.delta.risk_score_delta > 0
+                      ? `+${simResult.delta.risk_score_delta.toFixed(1)}`
+                      : simResult.delta.risk_score_delta.toFixed(1)}
+                  </span>
+                </div>
+
+                {(simResult.delta.flags_removed.length > 0 ||
+                  simResult.delta.flags_added.length > 0) && (
+                  <div className="sim-flags-row">
+                    {simResult.delta.flags_removed.map((f) => (
+                      <span key={`rem-${f}`} className="sim-flag-pill sim-flag-cleared">
+                        Cleared: {f}
+                      </span>
+                    ))}
+                    {simResult.delta.flags_added.map((f) => (
+                      <span key={`add-${f}`} className="sim-flag-pill sim-flag-added">
+                        Added: {f}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <p className="sim-summary">{simResult.summary}</p>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="evidence-section">

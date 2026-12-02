@@ -414,6 +414,336 @@ class TestTenderGuardAPI(unittest.TestCase):
             resp_404 = client.get("/tenders/TND-999999/dossier")
             self.assertEqual(resp_404.status_code, 404)
 
+    def test_feedback_reranking_active_learning_and_no_label_leakage(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            db_path = Path(tmpdir) / "feedback.db"
+            client = TestClient(create_app(data_dir="data/", reviews_db_path=db_path))
+
+            # 1. use_feedback=true with no reviews -> feedback_delta == 0.0 everywhere
+            empty_fb = client.get("/tenders?use_feedback=true&page=1&page_size=25").json()
+            self.assertFalse(empty_fb["feedback_active"])
+            self.assertEqual(
+                empty_fb["feedback_summary"],
+                {"escalated_count": 0, "cleared_count": 0},
+            )
+            for item in empty_fb["items"]:
+                self.assertEqual(item["feedback_delta"], 0.0)
+                self.assertEqual(item["adjusted_risk_score"], item["risk_score"])
+                self.assertEqual(item["feedback_reason"], "")
+                self.assertNotIn("is_collusive", item)
+                self.assertNotIn("pattern_type", item)
+
+            # 2. Mark top High-risk tender as Escalated -> boosts feature-similar unreviewed tenders
+            top_tid = empty_fb["items"][0]["tender_id"]
+            esc_resp = client.patch(
+                f"/tenders/{top_tid}/review",
+                json={"review_status": "Escalated", "auditor_notes": "Confirmed pattern"},
+            )
+            self.assertEqual(esc_resp.status_code, 200)
+
+            after_esc = client.get("/tenders?use_feedback=true&page=1&page_size=100").json()
+            self.assertTrue(after_esc["feedback_active"])
+            self.assertEqual(
+                after_esc["feedback_summary"],
+                {"escalated_count": 1, "cleared_count": 0},
+            )
+            # Sorted by adjusted_risk_score descending
+            adj_scores = [it["adjusted_risk_score"] for it in after_esc["items"]]
+            self.assertEqual(adj_scores, sorted(adj_scores, reverse=True))
+
+            boosted_unreviewed = [
+                it
+                for it in after_esc["items"]
+                if it["tender_id"] != top_tid
+                and it["review_status"] == "Unreviewed"
+                and it["feedback_delta"] > 0.0
+            ]
+            self.assertGreater(len(boosted_unreviewed), 0)
+            self.assertIn("Escalated", boosted_unreviewed[0]["feedback_reason"])
+            self.assertIn("cosine=", boosted_unreviewed[0]["feedback_reason"])
+            for it in after_esc["items"]:
+                self.assertGreaterEqual(it["feedback_delta"], -15.0)
+                self.assertLessEqual(it["feedback_delta"], 15.0)
+                self.assertGreaterEqual(it["adjusted_risk_score"], 0.0)
+                self.assertLessEqual(it["adjusted_risk_score"], 100.0)
+                self.assertNotIn("is_collusive", it)
+                self.assertNotIn("pattern_type", it)
+
+            # 3. Reset top_tid to Cleared (so only Cleared feedback exists) -> suppresses similar unreviewed tenders
+            clr_resp = client.patch(
+                f"/tenders/{top_tid}/review",
+                json={"review_status": "Cleared", "auditor_notes": "Benign framework bid"},
+            )
+            self.assertEqual(clr_resp.status_code, 200)
+
+            after_clr = client.get("/tenders?use_feedback=true&page=1&page_size=100").json()
+            self.assertTrue(after_clr["feedback_active"])
+            self.assertEqual(
+                after_clr["feedback_summary"],
+                {"escalated_count": 0, "cleared_count": 1},
+            )
+            suppressed_unreviewed = [
+                it
+                for it in after_clr["items"]
+                if it["tender_id"] != top_tid
+                and it["review_status"] == "Unreviewed"
+                and it["feedback_delta"] < 0.0
+            ]
+            self.assertGreater(len(suppressed_unreviewed), 0)
+            self.assertIn("Cleared", suppressed_unreviewed[0]["feedback_reason"])
+            self.assertIn("cosine=", suppressed_unreviewed[0]["feedback_reason"])
+
+    def test_counterfactual_simulator_immutability_validation_and_no_label_leakage(
+        self,
+    ) -> None:
+        # Pick a High-risk tender with >= 3 bids so we can drop 1 and modify another
+        high_items = self.client.get(
+            "/tenders?risk_level=High&page=1&page_size=20"
+        ).json()["items"]
+        target_detail = None
+        for item in high_items:
+            d = self.client.get(f"/tenders/{item['tender_id']}").json()
+            if len(d["bids"]) >= 3:
+                target_detail = d
+                break
+        self.assertIsNotNone(target_detail)
+        tid = target_detail["tender"]["tender_id"]
+        orig_bids = target_detail["bids"]
+        orig_score = target_detail["tender"]["risk_score"]
+
+        # 1. Happy path: drop 1 losing bidder and adjust another bid price
+        mods = [
+            {
+                "vendor_id": orig_bids[0]["bidder_id"],
+                "bid_price": round(orig_bids[0]["quoted_price"] * 0.88, 2),
+                "drop": False,
+            },
+            {
+                "vendor_id": orig_bids[-1]["bidder_id"],
+                "bid_price": orig_bids[-1]["quoted_price"],
+                "drop": True,
+            },
+        ]
+        sim_resp = self.client.post(f"/tenders/{tid}/simulate", json={"bids": mods})
+        self.assertEqual(sim_resp.status_code, 200, sim_resp.text)
+        body = sim_resp.json()
+
+        self.assertEqual(body["tender_id"], tid)
+        for section in ("original", "simulated"):
+            self.assertIn(section, body)
+            for key in (
+                "risk_score",
+                "risk_level",
+                "anomaly_score",
+                "flags_triggered",
+                "combined_reason",
+            ):
+                self.assertIn(key, body[section])
+            self.assertNotIn("is_collusive", body[section])
+            self.assertNotIn("pattern_type", body[section])
+
+        for key in ("risk_score_delta", "level_changed", "flags_removed", "flags_added"):
+            self.assertIn(key, body["delta"])
+        self.assertAlmostEqual(
+            body["delta"]["risk_score_delta"],
+            round(body["simulated"]["risk_score"] - body["original"]["risk_score"], 2),
+            places=2,
+        )
+        self.assertIsInstance(body["summary"], str)
+        self.assertGreater(len(body["summary"]), 10)
+        self.assertNotIn("is_collusive", str(body))
+        self.assertNotIn("pattern_type", str(body))
+
+        # 2. Store immutability: live GET /tenders/{tid} is completely unchanged
+        after_detail = self.client.get(f"/tenders/{tid}").json()
+        self.assertEqual(after_detail["tender"]["risk_score"], orig_score)
+        self.assertEqual(len(after_detail["bids"]), len(orig_bids))
+        self.assertEqual(
+            [b["quoted_price"] for b in after_detail["bids"]],
+            [b["quoted_price"] for b in orig_bids],
+        )
+
+        # 3. Validation: 404 unknown tender
+        resp_404 = self.client.post(
+            "/tenders/TND-999999/simulate", json={"bids": []}
+        )
+        self.assertEqual(resp_404.status_code, 404)
+
+        # 4. Validation: dropping too many bids (<2 remaining) -> 400
+        drop_all_but_one = [
+            {"vendor_id": b["bidder_id"], "bid_price": b["quoted_price"], "drop": True}
+            for b in orig_bids[1:]
+        ]
+        resp_too_few = self.client.post(
+            f"/tenders/{tid}/simulate", json={"bids": drop_all_but_one}
+        )
+        self.assertEqual(resp_too_few.status_code, 400)
+
+        # 5. Validation: non-positive bid_price -> 422
+        resp_bad_price = self.client.post(
+            f"/tenders/{tid}/simulate",
+            json={
+                "bids": [
+                    {
+                        "vendor_id": orig_bids[0]["bidder_id"],
+                        "bid_price": -500.0,
+                        "drop": False,
+                    }
+                ]
+            },
+        )
+        self.assertEqual(resp_bad_price.status_code, 422)
+
+    def test_fiscal_impact_stats_sorting_analytics_export_dossier_and_no_label_leakage(
+        self,
+    ) -> None:
+        stats = self.client.get("/stats").json()
+        self.assertIn("total_flagged_overcharge", stats)
+        self.assertIn("high_risk_overcharge", stats)
+        self.assertGreaterEqual(stats["total_flagged_overcharge"], 0.0)
+        self.assertGreaterEqual(
+            stats["total_flagged_overcharge"], stats["high_risk_overcharge"]
+        )
+
+        # Fetch all Medium and High tenders via /tenders and reconcile exact overcharge sums
+        flagged_sum = 0.0
+        high_sum = 0.0
+        for lvl in ("High", "Medium"):
+            page = 1
+            while True:
+                body = self.client.get(
+                    f"/tenders?risk_level={lvl}&page={page}&page_size=100"
+                ).json()
+                for it in body["items"]:
+                    self.assertIn("estimated_overcharge", it)
+                    self.assertIn("overcharge_pct", it)
+                    self.assertGreaterEqual(it["estimated_overcharge"], 0.0)
+                    self.assertGreaterEqual(it["overcharge_pct"], 0.0)
+                    flagged_sum += it["estimated_overcharge"]
+                    if lvl == "High":
+                        high_sum += it["estimated_overcharge"]
+                if page >= body["total_pages"]:
+                    break
+                page += 1
+
+        self.assertAlmostEqual(
+            stats["total_flagged_overcharge"], round(flagged_sum, 2), places=2
+        )
+        self.assertAlmostEqual(
+            stats["high_risk_overcharge"], round(high_sum, 2), places=2
+        )
+
+        # Sorting by estimated_overcharge descending works
+        sorted_resp = self.client.get(
+            "/tenders?sort_by=estimated_overcharge&sort_dir=desc&page=1&page_size=30"
+        ).json()
+        ov_vals = [it["estimated_overcharge"] for it in sorted_resp["items"]]
+        self.assertEqual(ov_vals, sorted(ov_vals, reverse=True))
+        top_ov_tid = sorted_resp["items"][0]["tender_id"]
+
+        # GET /tenders/{id} exposes fiscal_impact object with zero label leakage
+        detail = self.client.get(f"/tenders/{top_ov_tid}").json()
+        self.assertIn("fiscal_impact", detail)
+        fi = detail["fiscal_impact"]
+        for key in (
+            "win_price",
+            "expected_win_price",
+            "estimated_overcharge",
+            "overcharge_pct",
+            "baseline_ratio",
+            "baseline_scope",
+        ):
+            self.assertIn(key, fi)
+        self.assertIn(fi["baseline_scope"], ("category+district", "category", "global"))
+        self.assertGreaterEqual(fi["estimated_overcharge"], 0.0)
+        self.assertNotIn("is_collusive", fi)
+        self.assertNotIn("pattern_type", fi)
+
+        # GET /analytics includes estimated_overcharge in by_department, by_category, by_district
+        analytics = self.client.get("/analytics").json()
+        for key in ("by_department", "by_category", "by_district"):
+            rows = analytics[key]
+            self.assertGreater(len(rows), 0)
+            for row in rows:
+                self.assertIn("estimated_overcharge", row)
+                self.assertGreaterEqual(row["estimated_overcharge"], 0.0)
+            self.assertAlmostEqual(
+                sum(r["estimated_overcharge"] for r in rows),
+                stats["total_flagged_overcharge"],
+                places=1,
+            )
+
+        # GET /export includes estimated_overcharge and zero label columns
+        exp_resp = self.client.get("/export")
+        self.assertEqual(exp_resp.status_code, 200)
+        exp_df = pd.read_csv(io.StringIO(exp_resp.text))
+        self.assertIn("estimated_overcharge", exp_df.columns)
+        self.assertNotIn("is_collusive", exp_df.columns)
+        self.assertNotIn("pattern_type", exp_df.columns)
+
+        # GET /tenders/{id}/dossier includes Fiscal Impact section and zero label leakage
+        dossier_resp = self.client.get(f"/tenders/{top_ov_tid}/dossier")
+        self.assertEqual(dossier_resp.status_code, 200)
+        self.assertIn("Estimated Public Overcharge", dossier_resp.text)
+        self.assertIn("Competitive Baseline", dossier_resp.text)
+        self.assertNotIn("is_collusive", dossier_resp.text)
+        self.assertNotIn("pattern_type", dossier_resp.text)
+
+    def test_temporal_graph_replay_and_rings_timeline_no_label_leakage(self) -> None:
+        # 1. Default /graph returns available_periods (sorted) and period_summary
+        full_graph = self.client.get("/graph").json()
+        self.assertIn("available_periods", full_graph)
+        self.assertIn("period_summary", full_graph)
+        periods = full_graph["available_periods"]
+        self.assertGreaterEqual(len(periods), 2)
+        self.assertEqual(periods, sorted(periods))
+        self.assertIsNone(full_graph["period_summary"]["up_to_period"])
+
+        # 2. Cumulative /graph?up_to_period=... shows monotonic tender & edge growth
+        prev_tenders = -1
+        prev_edges = -1
+        for p in periods:
+            g_p = self.client.get(f"/graph?up_to_period={p}").json()
+            summary = g_p["period_summary"]
+            self.assertEqual(summary["up_to_period"], p)
+            self.assertGreaterEqual(summary["tenders_count"], prev_tenders)
+            self.assertGreaterEqual(summary["active_edges"], prev_edges)
+            prev_tenders = summary["tenders_count"]
+            prev_edges = summary["active_edges"]
+            self.assertNotIn("is_collusive", str(g_p))
+            self.assertNotIn("pattern_type", str(g_p))
+
+        self.assertEqual(prev_tenders, full_graph["period_summary"]["tenders_count"])
+
+        # 3. GET /rings/timeline returns non-empty suspicious clusters with chronological events
+        tl_resp = self.client.get("/rings/timeline")
+        self.assertEqual(tl_resp.status_code, 200)
+        tl = tl_resp.json()
+        self.assertEqual(tl["available_periods"], periods)
+        self.assertGreater(len(tl["clusters"]), 0)
+
+        for cluster in tl["clusters"]:
+            for key in (
+                "cluster_id",
+                "member_count",
+                "members",
+                "total_ring_tenders",
+                "total_estimated_overcharge",
+                "events",
+            ):
+                self.assertIn(key, cluster)
+            self.assertGreater(cluster["member_count"], 0)
+            self.assertEqual(cluster["total_ring_tenders"], len(cluster["events"]))
+            dates = [ev["published_date"] for ev in cluster["events"]]
+            self.assertEqual(dates, sorted(dates))
+            for ev in cluster["events"]:
+                self.assertGreaterEqual(ev["ring_bidders_count"], 2)
+                self.assertNotIn("is_collusive", ev)
+                self.assertNotIn("pattern_type", ev)
+
+        self.assertNotIn("is_collusive", str(tl))
+        self.assertNotIn("pattern_type", str(tl))
+
 
 if __name__ == "__main__":
     unittest.main()

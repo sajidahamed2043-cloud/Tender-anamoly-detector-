@@ -539,3 +539,306 @@ body {
   color: #0f172a;
   font-variant-numeric: tabular-nums;
 }
+
+.panel-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-rerank {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #1e293b;
+  font-weight: 600;
+}
+
+.btn-rerank:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.btn-rerank.active {
+  background: #eff6ff;
+  border-color: #0078d4;
+  color: #005a9e;
+}
+
+.feedback-summary-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.score-cell-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.score-main-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.delta-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.delta-pill-pos {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.delta-pill-neg {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.feedback-reason-sub {
+  font-size: 10.5px;
+  color: #64748b;
+  max-width: 190px;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.delta-pill-neutral {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.sim-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sim-toggle-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+  font-weight: 600;
+  padding: 6px 10px;
+}
+
+.sim-toggle-btn:hover {
+  background: #eff6ff;
+  border-color: #0078d4;
+}
+
+.sim-container {
+  margin-top: 8px;
+  padding: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+
+.sim-input {
+  width: 120px;
+  padding: 3px 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  background: #ffffff;
+}
+
+.sim-banner {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid #bfdbfe;
+  border-left: 4px solid #0078d4;
+  border-radius: 5px;
+}
+
+.sim-compare-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.sim-arrow {
+  color: #64748b;
+  font-weight: 700;
+}
+
+.sim-flags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.sim-flag-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.sim-flag-cleared {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.sim-flag-added {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.sim-summary {
+  margin: 7px 0 0;
+  font-size: 12px;
+  color: #334155;
+}
+
+.fiscal-callout {
+  margin-top: 10px;
+  padding: 9px 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 3px solid #0078d4;
+  border-radius: 5px;
+}
+
+.fiscal-callout-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #334155;
+  margin-bottom: 6px;
+}
+
+.fiscal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fiscal-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fiscal-label {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.fiscal-val {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+
+.fiscal-overcharge {
+  color: #b91c1c;
+}
+
+.temporal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  font-size: 12.5px;
+}
+
+.temporal-slider-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 180px;
+}
+
+.temporal-slider-label {
+  font-weight: 600;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.temporal-slider {
+  flex: 1;
+  accent-color: #0078d4;
+}
+
+.temporal-pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #005a9e;
+  border: 1px solid #bfdbfe;
+  white-space: nowrap;
+}
+
+.cluster-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.cluster-tab-btn {
+  font-size: 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+}
+
+.cluster-tab-btn.active {
+  background: #eff6ff;
+  border-color: #0078d4;
+  color: #005a9e;
+  font-weight: 600;
+}
+
+.member-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.winner-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}

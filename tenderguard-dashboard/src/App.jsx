@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import {
   fetchAnalytics,
   fetchGraph,
+  fetchRingsTimeline,
   fetchStats,
   fetchTenderDetail,
   fetchTenders,
@@ -25,6 +26,7 @@ const INITIAL_FILTERS = {
   max_score: "",
   sort_by: "risk_score",
   sort_dir: "desc",
+  use_feedback: false,
 };
 
 export default function App() {
@@ -48,8 +50,11 @@ export default function App() {
   // Network graph & vendor profile state
   const [suspiciousOnly, setSuspiciousOnly] = useState(true);
   const [minWeight, setMinWeight] = useState(3);
+  const [upToPeriod, setUpToPeriod] = useState(null);
   const [graphData, setGraphData] = useState(null);
   const [graphLoading, setGraphLoading] = useState(false);
+  const [ringsTimeline, setRingsTimeline] = useState(null);
+  const [ringsTimelineLoading, setRingsTimelineLoading] = useState(false);
   const [selectedVendorId, setSelectedVendorId] = useState(null);
   const [selectedVendor, setSelectedVendor] = useState(null);
   const [vendorLoading, setVendorLoading] = useState(false);
@@ -98,11 +103,24 @@ export default function App() {
   useEffect(() => {
     if (activeTab !== "network") return;
     setGraphLoading(true);
-    fetchGraph({ suspiciousOnly, minWeight: suspiciousOnly ? null : minWeight })
+    fetchGraph({
+      suspiciousOnly,
+      minWeight: suspiciousOnly ? null : minWeight,
+      upToPeriod,
+    })
       .then(setGraphData)
       .catch((err) => setError(`Failed to load graph: ${err.message}`))
       .finally(() => setGraphLoading(false));
-  }, [activeTab, suspiciousOnly, minWeight, dataVersion]);
+  }, [activeTab, suspiciousOnly, minWeight, upToPeriod, dataVersion]);
+
+  useEffect(() => {
+    if (activeTab !== "network") return;
+    setRingsTimelineLoading(true);
+    fetchRingsTimeline()
+      .then(setRingsTimeline)
+      .catch((err) => setError(`Failed to load ring timelines: ${err.message}`))
+      .finally(() => setRingsTimelineLoading(false));
+  }, [activeTab, dataVersion]);
 
   useEffect(() => {
     if (activeTab !== "vendors") return;
@@ -140,6 +158,7 @@ export default function App() {
     setSelectedTenderId(null);
     setTenderDetail(null);
     setSelectedVendor(null);
+    setUpToPeriod(null);
     setError("");
     setDataVersion((v) => v + 1);
   }, []);
@@ -292,6 +311,10 @@ export default function App() {
           onToggleSuspiciousOnly={setSuspiciousOnly}
           minWeight={minWeight}
           onChangeMinWeight={setMinWeight}
+          upToPeriod={upToPeriod}
+          onChangeUpToPeriod={setUpToPeriod}
+          ringsTimeline={ringsTimeline}
+          ringsTimelineLoading={ringsTimelineLoading}
           selectedVendor={selectedVendor}
           vendorLoading={vendorLoading}
           onSelectVendor={(vid) => handleSelectVendor(vid, { switchTab: "network" })}

@@ -22,6 +22,7 @@ function BreakdownTable({ title, keyField, keyLabel, rows }) {
               <th className="num">Medium</th>
               <th className="num">Flagged %</th>
               <th className="num">Flagged Spend</th>
+              <th className="num">Est. Overcharge</th>
               <th className="num">Avg Score</th>
             </tr>
           </thead>
@@ -40,6 +41,9 @@ function BreakdownTable({ title, keyField, keyLabel, rows }) {
                 </td>
                 <td className="num">{(r.flagged_rate * 100).toFixed(1)}%</td>
                 <td className="num">{formatCurrency(r.flagged_spend)}</td>
+                <td className="num" style={{ color: "#b91c1c", fontWeight: 600 }}>
+                  {formatCurrency(r.estimated_overcharge)}
+                </td>
                 <td className="num">{r.avg_risk_score.toFixed(1)}</td>
               </tr>
             ))}

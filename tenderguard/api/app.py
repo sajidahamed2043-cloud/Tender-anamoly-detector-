@@ -12,16 +12,37 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, StreamingResponse
 import pandas as pd
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from tenderguard.api.dossier import render_tender_dossier_html
 from tenderguard.api.reviews import ReviewStore
+from tenderguard.api.simulator import simulate_tender_counterfactual
 from tenderguard.api.store import TenderGuardStore, validate_uploaded_dataframes
+from tenderguard.api.temporal_rings import (
+    build_temporal_graph,
+    get_cluster_rotation_timelines,
+)
 
 
 class ReviewUpdateRequest(BaseModel):
     review_status: Literal["Unreviewed", "Under Review", "Escalated", "Cleared"]
     auditor_notes: str = Field(default="", max_length=4000)
+
+
+class BidModification(BaseModel):
+    vendor_id: str = Field(..., min_length=1)
+    bid_price: float | None = Field(default=None)
+    drop: bool = Field(default=False)
+
+    @model_validator(mode="after")
+    def _validate_positive_price(self) -> "BidModification":
+        if not self.drop and self.bid_price is not None and self.bid_price <= 0.0:
+            raise ValueError("bid_price must be strictly greater than 0.")
+        return self
+
+
+class SimulateTenderRequest(BaseModel):
+    bids: list[BidModification] = Field(default_factory=list)
 
 
 def create_app(
@@ -90,6 +111,7 @@ def create_app(
         sort_dir: str = Query(default="desc"),
         page: int = Query(default=1, ge=1),
         page_size: int = Query(default=20, ge=1, le=100),
+        use_feedback: bool = Query(default=False),
     ) -> dict[str, Any]:
         return get_store().query_tenders(
             department=department,
@@ -103,6 +125,7 @@ def create_app(
             page=page,
             page_size=page_size,
             reviews_map=get_review_store().get_all_reviews(),
+            use_feedback=use_feedback,
         )
 
     @application.get("/tenders/{tender_id}")
@@ -135,6 +158,27 @@ def create_app(
                 "Content-Disposition": f'attachment; filename="tenderguard_dossier_{safe_tid}.html"'
             },
         )
+
+    @application.post("/tenders/{tender_id}/simulate")
+    def simulate_tender(
+        tender_id: str,
+        payload: SimulateTenderRequest,
+    ) -> dict[str, Any]:
+        """Run a stateless counterfactual 'What-If' bid simulation for a tender."""
+        if not get_store().has_tender(tender_id):
+            raise HTTPException(
+                status_code=404, detail=f"Tender '{tender_id}' not found"
+            )
+        try:
+            return simulate_tender_counterfactual(
+                get_store(),
+                tender_id,
+                [b.model_dump() for b in payload.bids],
+            )
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @application.patch("/tenders/{tender_id}/review")
     def update_tender_review(
@@ -191,11 +235,22 @@ def create_app(
             ge=1,
             description="Optional minimum shared-tender edge weight filter.",
         ),
+        up_to_period: str | None = Query(
+            default=None,
+            description="Optional cumulative quarter filter (e.g. '2024-Q2') for temporal replay.",
+        ),
     ) -> dict[str, Any]:
-        return get_store().get_graph_payload(
+        return build_temporal_graph(
+            get_store(),
+            up_to_period=up_to_period,
             suspicious_only=suspicious_only,
             min_weight=min_weight,
         )
+
+    @application.get("/rings/timeline")
+    def rings_timeline() -> dict[str, Any]:
+        """Return chronological win-rotation timelines for every detected suspicious cluster."""
+        return get_cluster_rotation_timelines(get_store())
 
     @application.get("/stats")
     def summary_stats() -> dict[str, Any]:

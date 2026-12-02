@@ -36,18 +36,39 @@ export default function TenderList({
   const total = tendersPage?.total ?? 0;
   const totalPages = tendersPage?.total_pages ?? 1;
   const exportHref = getExportUrl(filters.risk_level, filters.review_status);
+  const useFeedback = Boolean(filters.use_feedback);
+  const fbSummary = tendersPage?.feedback_summary || {
+    escalated_count: 0,
+    cleared_count: 0,
+  };
 
   return (
     <div className="panel">
       <div className="panel-header-row">
         <h2>Tenders ({total})</h2>
-        <a
-          href={exportHref}
-          download="tenderguard_audit_report.csv"
-          className="btn btn-primary"
-        >
-          Export Audit CSV{filters.risk_level ? ` (${filters.risk_level})` : ""}
-        </a>
+        <div className="panel-header-actions">
+          <button
+            type="button"
+            className={`btn btn-rerank ${useFeedback ? "active" : ""}`}
+            aria-pressed={useFeedback}
+            onClick={() => onFilterChange("use_feedback", !useFeedback)}
+            title="Dynamically re-rank tenders using cosine similarity to Escalated & Cleared auditor reviews"
+          >
+            <span>AI Re-Rank (Auditor Feedback)</span>
+            {useFeedback && (
+              <span className="feedback-summary-pill">
+                {fbSummary.escalated_count} Escalated · {fbSummary.cleared_count} Cleared
+              </span>
+            )}
+          </button>
+          <a
+            href={exportHref}
+            download="tenderguard_audit_report.csv"
+            className="btn btn-primary"
+          >
+            Export Audit CSV{filters.risk_level ? ` (${filters.risk_level})` : ""}
+          </a>
+        </div>
       </div>
 
       <div className="filters-bar">
@@ -134,6 +155,7 @@ export default function TenderList({
           >
             <option value="risk_score:desc">Risk Score (High → Low)</option>
             <option value="risk_score:asc">Risk Score (Low → High)</option>
+            <option value="estimated_overcharge:desc">Est. Overcharge (Highest)</option>
             <option value="published_date:desc">Published Date (Newest)</option>
             <option value="estimated_cost:desc">Estimated Cost (Highest)</option>
           </select>
@@ -157,40 +179,62 @@ export default function TenderList({
               <th>Category</th>
               <th className="num">Est. Cost</th>
               <th>Risk</th>
-              <th className="num">Score</th>
+              <th className="num">{useFeedback ? "Adj. Score" : "Score"}</th>
               <th>Status</th>
               <th>Flags</th>
             </tr>
           </thead>
           <tbody>
-            {items.map((t) => (
-              <tr
-                key={t.tender_id}
-                className={t.tender_id === selectedTenderId ? "selected-row" : ""}
-                onClick={() => onSelectTender(t.tender_id)}
-              >
-                <td>
-                  <strong>{t.tender_id}</strong>
-                </td>
-                <td>{t.department}</td>
-                <td>{t.category}</td>
-                <td className="num">{formatCurrency(t.estimated_cost)}</td>
-                <td>
-                  <span className={riskBadgeClass(t.risk_level)}>
-                    {t.risk_level}
-                  </span>
-                </td>
-                <td className="num">
-                  <strong>{t.risk_score.toFixed(1)}</strong>
-                </td>
-                <td>
-                  <span className={statusBadgeClass(t.review_status || "Unreviewed")}>
-                    {t.review_status || "Unreviewed"}
-                  </span>
-                </td>
-                <td style={{ fontSize: "11.5px" }}>{t.flags_summary}</td>
-              </tr>
-            ))}
+            {items.map((t) => {
+              const displayScore = useFeedback
+                ? Number(t.adjusted_risk_score ?? t.risk_score)
+                : Number(t.risk_score);
+              const delta = Number(t.feedback_delta || 0);
+              return (
+                <tr
+                  key={t.tender_id}
+                  className={t.tender_id === selectedTenderId ? "selected-row" : ""}
+                  onClick={() => onSelectTender(t.tender_id)}
+                >
+                  <td>
+                    <strong>{t.tender_id}</strong>
+                  </td>
+                  <td>{t.department}</td>
+                  <td>{t.category}</td>
+                  <td className="num">{formatCurrency(t.estimated_cost)}</td>
+                  <td>
+                    <span className={riskBadgeClass(t.risk_level)}>
+                      {t.risk_level}
+                    </span>
+                  </td>
+                  <td className="num" title={useFeedback ? t.feedback_reason || "" : ""}>
+                    <div className="score-cell-stack">
+                      <span className="score-main-row">
+                        <strong>{displayScore.toFixed(1)}</strong>
+                        {useFeedback && delta !== 0 && (
+                          <span
+                            className={`delta-pill ${
+                              delta > 0 ? "delta-pill-pos" : "delta-pill-neg"
+                            }`}
+                          >
+                            {delta > 0 ? `+${delta.toFixed(1)}` : delta.toFixed(1)}
+                          </span>
+                        )}
+                      </span>
+                      {useFeedback && t.feedback_reason && (
+                        <span className="feedback-reason-sub">{t.feedback_reason}</span>
+                      )}
+                    </div>
+                  </td>
+                  <td>
+                    <span className={statusBadgeClass(t.review_status || "Unreviewed")}>
+                      {t.review_status || "Unreviewed"}
+                    </span>
+                  </td>
+                  <td style={{ fontSize: "11.5px" }}>{t.flags_summary}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       )}
