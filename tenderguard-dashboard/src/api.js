@@ -19,6 +19,10 @@ export function fetchStats() {
   return fetchJson("/stats");
 }
 
+export function fetchAnalytics() {
+  return fetchJson("/analytics");
+}
+
 export function fetchTenders(params = {}) {
   const qs = new URLSearchParams();
   Object.entries(params).forEach(([key, val]) => {
@@ -81,4 +85,8 @@ export function getExportUrl(riskLevel = "", reviewStatus = "") {
   }
   const suffix = qs.toString() ? `?${qs.toString()}` : "";
   return `${API_BASE}/export${suffix}`;
+}
+
+export function getDossierUrl(tenderId) {
+  return `${API_BASE}/tenders/${encodeURIComponent(tenderId)}/dossier`;
 }

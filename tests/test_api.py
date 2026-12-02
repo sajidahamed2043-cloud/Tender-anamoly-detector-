@@ -41,6 +41,61 @@ class TestTenderGuardAPI(unittest.TestCase):
         self.assertGreater(len(body["top_departments_by_risk"]), 0)
         self.assertIn("department", body["top_departments_by_risk"][0])
 
+    def test_analytics_endpoint_totals_and_no_label_leakage(self) -> None:
+        stats = self.client.get("/stats").json()
+        resp = self.client.get("/analytics")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+
+        # Verify zero label leakage anywhere in serialized payload
+        raw_text = resp.text
+        self.assertNotIn("is_collusive", raw_text)
+        self.assertNotIn("pattern_type", raw_text)
+
+        # Department, category, and district totals must match /stats exactly
+        for group_key, name_field in (
+            ("by_department", "department"),
+            ("by_category", "category"),
+            ("by_district", "district"),
+        ):
+            rows = data[group_key]
+            self.assertGreater(len(rows), 0)
+            self.assertEqual(sum(r["total_tenders"] for r in rows), stats["total_tenders"])
+            self.assertEqual(
+                sum(r["high_risk_count"] for r in rows),
+                stats["flagged_by_level"]["High"],
+            )
+            self.assertEqual(
+                sum(r["medium_risk_count"] for r in rows),
+                stats["flagged_by_level"]["Medium"],
+            )
+            # Sorted by high_risk_count descending
+            highs = [r["high_risk_count"] for r in rows]
+            self.assertEqual(highs, sorted(highs, reverse=True))
+            self.assertIn(name_field, rows[0])
+            self.assertIn("flagged_spend", rows[0])
+            self.assertIn("flagged_rate", rows[0])
+
+        # 10-bin score histogram sums to total_tenders
+        hist = data["score_distribution"]
+        self.assertEqual(len(hist), 10)
+        self.assertEqual(hist[0]["bucket"], "0-10")
+        self.assertEqual(hist[-1]["bucket"], "90-100")
+        self.assertEqual(sum(b["count"] for b in hist), stats["total_tenders"])
+
+        # All 4 Module 2 rule screens present
+        triggers = data["rule_trigger_counts"]
+        self.assertEqual(
+            set(triggers.keys()),
+            {
+                "repeated_bidder_pairs",
+                "rotating_winners",
+                "cover_bid_clustering",
+                "price_close_to_estimate",
+            },
+        )
+        self.assertTrue(all(isinstance(v, int) and v >= 0 for v in triggers.values()))
+
     def test_tenders_pagination_sorting_and_filters(self) -> None:
         # Default paginated list sorted by risk_score desc
         resp = self.client.get("/tenders?page=1&page_size=10")
@@ -319,6 +374,45 @@ class TestTenderGuardAPI(unittest.TestCase):
                 json={"review_status": "Cleared", "auditor_notes": "No issue"},
             )
             self.assertEqual(bad_tid.status_code, 404)
+
+    def test_tender_dossier_html_xss_escaping_404_and_no_label_leakage(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            db_path = Path(tmpdir) / "dossier.db"
+            client = TestClient(create_app(data_dir="data/", reviews_db_path=db_path))
+
+            top_item = client.get("/tenders?page=1&page_size=1").json()["items"][0]
+            tid = top_item["tender_id"]
+
+            # Save XSS payload in auditor_notes
+            xss_note = "Check bidder ties <script>alert(1)</script> immediately"
+            patch_resp = client.patch(
+                f"/tenders/{tid}/review",
+                json={"review_status": "Escalated", "auditor_notes": xss_note},
+            )
+            self.assertEqual(patch_resp.status_code, 200)
+
+            resp = client.get(f"/tenders/{tid}/dossier")
+            self.assertEqual(resp.status_code, 200)
+            self.assertIn("text/html", resp.headers.get("content-type", ""))
+            self.assertIn(
+                f'tenderguard_dossier_{tid}.html',
+                resp.headers.get("content-disposition", ""),
+            )
+
+            html_text = resp.text
+            self.assertIn(tid, html_text)
+            self.assertIn(top_item["department"], html_text)
+            self.assertIn("Escalated", html_text)
+            # XSS must be HTML-escaped
+            self.assertNotIn("<script>alert(1)</script>", html_text)
+            self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", html_text)
+            # Zero label leakage
+            self.assertNotIn("is_collusive", html_text)
+            self.assertNotIn("pattern_type", html_text)
+
+            # 404 for unknown tender
+            resp_404 = client.get("/tenders/TND-999999/dossier")
+            self.assertEqual(resp_404.status_code, 404)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
+  fetchAnalytics,
   fetchGraph,
   fetchStats,
   fetchTenderDetail,
@@ -12,6 +13,7 @@ import TenderList from "./components/TenderList.jsx";
 import TenderEvidencePanel from "./components/TenderEvidencePanel.jsx";
 import NetworkGraphView from "./components/NetworkGraphView.jsx";
 import VendorDirectory from "./components/VendorDirectory.jsx";
+import AnalyticsView from "./components/AnalyticsView.jsx";
 import UploadModal from "./components/UploadModal.jsx";
 
 const INITIAL_FILTERS = {
@@ -63,6 +65,10 @@ export default function App() {
   const [vendorsPageData, setVendorsPageData] = useState(null);
   const [vendorsLoading, setVendorsLoading] = useState(false);
 
+  // Macro analytics state
+  const [analytics, setAnalytics] = useState(null);
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
+
   useEffect(() => {
     fetchStats()
       .then(setStats)
@@ -109,6 +115,18 @@ export default function App() {
       .catch((err) => setError(`Failed to load vendors: ${err.message}`))
       .finally(() => setVendorsLoading(false));
   }, [activeTab, vendorFilters, vendorPage, dataVersion]);
+
+  useEffect(() => {
+    if (activeTab !== "analytics") return;
+    setAnalyticsLoading(true);
+    fetchAnalytics()
+      .then((data) => {
+        setAnalytics(data);
+        setError("");
+      })
+      .catch((err) => setError(`Failed to load analytics: ${err.message}`))
+      .finally(() => setAnalyticsLoading(false));
+  }, [activeTab, dataVersion]);
 
   const handleVendorFilterChange = (key, value) => {
     setVendorFilters((prev) => ({ ...prev, [key]: value }));
@@ -201,6 +219,13 @@ export default function App() {
             >
               Vendor Network
             </button>
+            <button
+              type="button"
+              className={`tab-btn ${activeTab === "analytics" ? "active" : ""}`}
+              onClick={() => setActiveTab("analytics")}
+            >
+              Analytics
+            </button>
           </div>
           <button
             type="button"
@@ -257,6 +282,8 @@ export default function App() {
           onSelectVendor={(vid) => handleSelectVendor(vid, { switchTab: null })}
           onJumpToTender={handleJumpToTender}
         />
+      ) : activeTab === "analytics" ? (
+        <AnalyticsView analytics={analytics} loading={analyticsLoading} />
       ) : (
         <NetworkGraphView
           graphData={graphData}

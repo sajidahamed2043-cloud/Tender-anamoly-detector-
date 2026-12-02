@@ -790,3 +790,68 @@ class TenderGuardStore:
         )
         export_df = df[list(EXPORT_COLUMNS)]
         return export_df.to_csv(index=False)
+
+    def get_analytics(self) -> dict[str, Any]:
+        """Compute macro-level audit analytics across department, category, district, score, and rules."""
+        df = self.merged_tenders_df
+
+        def _aggregate_by(col: str) -> list[dict[str, Any]]:
+            rows: list[dict[str, Any]] = []
+            for key, grp in df.groupby(col):
+                total = int(len(grp))
+                high_cnt = int((grp["risk_level"] == "High").sum())
+                med_cnt = int((grp["risk_level"] == "Medium").sum())
+                flagged_mask = grp["risk_level"].isin(["High", "Medium"])
+                flagged_rate = round(float(flagged_mask.mean()), 4) if total > 0 else 0.0
+                flagged_spend = round(
+                    float(grp.loc[flagged_mask, "estimated_cost"].sum()), 2
+                )
+                avg_score = round(float(grp["risk_score"].mean()), 2) if total > 0 else 0.0
+                rows.append(
+                    {
+                        col: str(key),
+                        "total_tenders": total,
+                        "high_risk_count": high_cnt,
+                        "medium_risk_count": med_cnt,
+                        "flagged_rate": flagged_rate,
+                        "flagged_spend": flagged_spend,
+                        "avg_risk_score": avg_score,
+                    }
+                )
+            rows.sort(
+                key=lambda r: (
+                    -r["high_risk_count"],
+                    -r["medium_risk_count"],
+                    -r["avg_risk_score"],
+                    r[col],
+                )
+            )
+            return rows
+
+        # 10-bin histogram: [0,10), [10,20), ..., [80,90), [90,100]
+        scores = df["risk_score"].to_numpy(dtype=float)
+        score_distribution: list[dict[str, Any]] = []
+        for idx in range(10):
+            lo = idx * 10
+            hi = (idx + 1) * 10
+            if idx < 9:
+                cnt = int(((scores >= lo) & (scores < hi)).sum())
+            else:
+                cnt = int(((scores >= lo) & (scores <= hi)).sum())
+            score_distribution.append({"bucket": f"{lo}-{hi}", "count": cnt})
+
+        # Rule screen trigger counts across all 4 Module 2 screens
+        rule_trigger_counts: dict[str, int] = {name: 0 for name in SCREEN_NAMES}
+        for flags in df["flags_triggered"]:
+            if isinstance(flags, list):
+                for name in flags:
+                    if name in rule_trigger_counts:
+                        rule_trigger_counts[name] += 1
+
+        return {
+            "by_department": _aggregate_by("department"),
+            "by_category": _aggregate_by("category"),
+            "by_district": _aggregate_by("district"),
+            "score_distribution": score_distribution,
+            "rule_trigger_counts": rule_trigger_counts,
+        }

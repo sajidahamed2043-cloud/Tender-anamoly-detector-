@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { updateTenderReview } from "../api";
+import { getDossierUrl, updateTenderReview } from "../api";
 
 const REVIEW_STATUSES = ["Unreviewed", "Under Review", "Escalated", "Cleared"];
 
@@ -67,14 +67,23 @@ export default function TenderEvidencePanel({
 
   return (
     <div className="panel" aria-label="Tender Evidence Panel">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <h2 style={{ margin: 0 }}>{tender.tender_id}</h2>
-        <span
-          className={`badge badge-${tender.risk_level.toLowerCase()}`}
-          style={{ fontSize: "12px" }}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <h2 style={{ margin: 0 }}>{tender.tender_id}</h2>
+          <span
+            className={`badge badge-${tender.risk_level.toLowerCase()}`}
+            style={{ fontSize: "12px" }}
+          >
+            {tender.risk_level} ({tender.risk_score.toFixed(1)}/100)
+          </span>
+        </div>
+        <a
+          href={getDossierUrl(tender.tender_id)}
+          download={`tenderguard_dossier_${tender.tender_id}.html`}
+          className="btn btn-primary"
         >
-          {tender.risk_level} ({tender.risk_score.toFixed(1)}/100)
-        </span>
+          Export Case Dossier
+        </a>
       </div>
 
       <p className="muted" style={{ margin: "6px 0 0", fontSize: "12.5px" }}>

@@ -10,10 +10,11 @@ from typing import Any, Literal
 
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 import pandas as pd
 from pydantic import BaseModel, Field
 
+from tenderguard.api.dossier import render_tender_dossier_html
 from tenderguard.api.reviews import ReviewStore
 from tenderguard.api.store import TenderGuardStore, validate_uploaded_dataframes
 
@@ -115,6 +116,26 @@ def create_app(
         detail["tender"]["auditor_notes"] = review["auditor_notes"]
         return detail
 
+    @application.get("/tenders/{tender_id}/dossier")
+    def tender_dossier(tender_id: str) -> Response:
+        """Generate a self-contained, print-ready HTML Case Dossier for a tender."""
+        detail = get_store().get_tender_detail(tender_id)
+        if detail is None:
+            raise HTTPException(status_code=404, detail=f"Tender '{tender_id}' not found")
+        review = get_review_store().get_review(tender_id)
+        detail["review"] = review
+        detail["tender"]["review_status"] = review["review_status"]
+        detail["tender"]["auditor_notes"] = review["auditor_notes"]
+        html_doc = render_tender_dossier_html(detail)
+        safe_tid = "".join(ch for ch in tender_id if ch.isalnum() or ch in ("-", "_")) or "tender"
+        return Response(
+            content=html_doc,
+            media_type="text/html; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="tenderguard_dossier_{safe_tid}.html"'
+            },
+        )
+
     @application.patch("/tenders/{tender_id}/review")
     def update_tender_review(
         tender_id: str,
@@ -179,6 +200,11 @@ def create_app(
     @application.get("/stats")
     def summary_stats() -> dict[str, Any]:
         return get_store().get_stats(reviews_map=get_review_store().get_all_reviews())
+
+    @application.get("/analytics")
+    def macro_analytics() -> dict[str, Any]:
+        """Return macro-level risk breakdowns by department, category, district, score, and rules."""
+        return get_store().get_analytics()
 
     @application.post("/upload")
     async def upload_dataset(

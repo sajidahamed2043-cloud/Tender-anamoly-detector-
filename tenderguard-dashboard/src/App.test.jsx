@@ -152,6 +152,65 @@ describe("TenderGuard Dashboard", () => {
             }),
         });
       }
+      if (urlStr.includes("/analytics")) {
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              by_department: [
+                {
+                  department: "Public Works Department",
+                  total_tenders: 110,
+                  high_risk_count: 20,
+                  medium_risk_count: 15,
+                  flagged_rate: 0.3182,
+                  flagged_spend: 250000000,
+                  avg_risk_score: 35.2,
+                },
+              ],
+              by_category: [
+                {
+                  category: "roads",
+                  total_tenders: 220,
+                  high_risk_count: 35,
+                  medium_risk_count: 30,
+                  flagged_rate: 0.2955,
+                  flagged_spend: 500000000,
+                  avg_risk_score: 32.1,
+                },
+              ],
+              by_district: [
+                {
+                  district: "North District",
+                  total_tenders: 80,
+                  high_risk_count: 12,
+                  medium_risk_count: 10,
+                  flagged_rate: 0.275,
+                  flagged_spend: 180000000,
+                  avg_risk_score: 30.4,
+                },
+              ],
+              score_distribution: [
+                { bucket: "0-10", count: 100 },
+                { bucket: "10-20", count: 200 },
+                { bucket: "20-30", count: 161 },
+                { bucket: "30-40", count: 91 },
+                { bucket: "40-50", count: 50 },
+                { bucket: "50-60", count: 30 },
+                { bucket: "60-70", count: 12 },
+                { bucket: "70-80", count: 6 },
+                { bucket: "80-90", count: 0 },
+                { bucket: "90-100", count: 0 },
+              ],
+              rule_trigger_counts: {
+                repeated_bidder_pairs: 107,
+                rotating_winners: 38,
+                cover_bid_clustering: 44,
+                price_close_to_estimate: 33,
+              },
+            }),
+        });
+      }
       return Promise.resolve({ ok: true, json: () => Promise.resolve({ nodes: [], links: [] }) });
     });
   });
@@ -173,12 +232,17 @@ describe("TenderGuard Dashboard", () => {
     });
     expect(screen.getByText("TND-0329")).toBeInTheDocument();
 
-    // Click TND-0329 -> evidence panel populates with bids, anomaly drivers & Auditor Review form
+    // Click TND-0329 -> evidence panel populates with bids, anomaly drivers, Auditor Review & Export Case Dossier
     fireEvent.click(screen.getByText("TND-0329"));
     expect(await screen.findByText("VND-0014")).toBeInTheDocument();
     expect(screen.getByText(/avg_bidder_cooccurrence/)).toBeInTheDocument();
     expect(screen.getByLabelText("Auditor Review Status")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Save Review/i })).toBeInTheDocument();
+    const dossierLink = screen.getByRole("link", { name: /Export Case Dossier/i });
+    expect(dossierLink).toHaveAttribute(
+      "href",
+      expect.stringContaining("/tenders/TND-0329/dossier")
+    );
 
     // Review Status filter dropdown is present
     expect(screen.getByLabelText("Review Status")).toBeInTheDocument();
@@ -195,5 +259,10 @@ describe("TenderGuard Dashboard", () => {
     // Vendors tab renders Vendor Directory table
     fireEvent.click(screen.getByRole("button", { name: /^Vendors$/i }));
     expect(await screen.findByText("Acme Infra")).toBeInTheDocument();
+
+    // Analytics tab renders Risk Score Distribution and Department Risk Breakdown
+    fireEvent.click(screen.getByRole("button", { name: /^Analytics$/i }));
+    expect(await screen.findByText("Risk Score Distribution (0–100)")).toBeInTheDocument();
+    expect(screen.getByText("Department Risk Breakdown")).toBeInTheDocument();
   });
 });
