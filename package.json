@@ -1,0 +1,9 @@
+{
+  "name": "tenderguard",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm --prefix tenderguard-dashboard run build",
+    "test:web": "npm --prefix tenderguard-dashboard test"
+  }
+}

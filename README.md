@@ -82,13 +82,15 @@
 
 ## Quickstart
 
-### One-Click Demo (Windows PowerShell)
+### One-Command Full-Stack Launch (Recommended)
 ```powershell
-.\start_tenderguard.ps1
+npm run dev
 ```
-Verifies Python and Node/npm, generates `data/` if missing, installs frontend dependencies if needed, and starts:
+Starts both the **FastAPI backend** (`uvicorn --reload` on port `8000`) and the **React/Vite dashboard** (port `5173`) concurrently in one terminal with `[API]` / `[WEB]` log prefixes, auto-generating `data/` or installing frontend dependencies if missing, and stopping both cleanly on `Ctrl+C`:
 - **Audit Dashboard:** `http://localhost:5173`
 - **FastAPI Swagger Docs:** `http://127.0.0.1:8000/docs`
+
+Alternatively, on Windows PowerShell you can launch with `.\start_tenderguard.ps1`.
 
 ### Manual Setup & CLI Commands
 ```powershell
