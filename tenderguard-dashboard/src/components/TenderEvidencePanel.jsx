@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { getDossierUrl, simulateTender, updateTenderReview } from "../api";
+import AuctionXRay from "./AuctionXRay.jsx";
 
 const REVIEW_STATUSES = ["Unreviewed", "Under Review", "Escalated", "Cleared"];
 
@@ -61,7 +62,15 @@ export default function TenderEvidencePanel({
     );
   }
 
-  const { tender, bids, rule_screens, anomaly, bidder_clusters, fiscal_impact } = detail;
+  const {
+    tender,
+    bids,
+    rule_screens,
+    anomaly,
+    bidder_clusters,
+    fiscal_impact,
+    plain_english_summary,
+  } = detail;
 
   const handleSaveReview = async (e) => {
     e.preventDefault();
@@ -140,6 +149,12 @@ export default function TenderEvidencePanel({
           >
             {tender.risk_level} ({tender.risk_score.toFixed(1)}/100)
           </span>
+          <span
+            className="info-dot"
+            title="Risk Score (0–100) combines Domain Rule Screens (55%) and Unsupervised Isolation Forest anomaly score (45%). Higher scores indicate stronger statistical red flags for human review."
+          >
+            ?
+          </span>
         </div>
         <a
           href={getDossierUrl(tender.tender_id)}
@@ -157,10 +172,40 @@ export default function TenderEvidencePanel({
         {tender.published_date} · Closing: {tender.closing_date}
       </p>
 
+      {plain_english_summary && (
+        <div className="plain-story-card" aria-label="In Plain English Summary">
+          <div className="plain-story-eyebrow">In Plain English</div>
+          <div className="plain-story-headline">{plain_english_summary.headline}</div>
+          {plain_english_summary.why_flagged &&
+            plain_english_summary.why_flagged.length > 0 && (
+              <ul className="plain-story-list">
+                {plain_english_summary.why_flagged.map((reason, idx) => (
+                  <li key={idx}>{reason}</li>
+                ))}
+              </ul>
+            )}
+          <div className="plain-story-action">
+            <strong>Next Step:</strong> {plain_english_summary.recommended_action}
+          </div>
+        </div>
+      )}
+
+      <AuctionXRay
+        bids={bids}
+        estimatedCost={tender.estimated_cost}
+        fiscalImpact={fiscal_impact}
+      />
+
       {fiscal_impact && (
         <div className="fiscal-callout" aria-label="Fiscal Impact">
           <div className="fiscal-callout-title">
             Fiscal Impact{" "}
+            <span
+              className="info-dot"
+              title="Est. Overcharge compares the winning bid against the median winning ratio of Low-risk tenders in the same category and district (unsupervised, zero ground-truth labels)."
+            >
+              ?
+            </span>{" "}
             <span className="muted" style={{ fontWeight: 400 }}>
               (Baseline: {fiscal_impact.baseline_scope}, {fiscal_impact.baseline_ratio.toFixed(3)}x)
             </span>
@@ -294,7 +339,15 @@ export default function TenderEvidencePanel({
             aria-expanded={simOpen}
             onClick={() => setSimOpen((open) => !open)}
           >
-            <span>{simOpen ? "▾" : "▸"} What-If Bid Simulator</span>
+            <span>
+              {simOpen ? "▾" : "▸"} What-If Bid Simulator{" "}
+              <span
+                className="info-dot"
+                title="Test what happens to the Risk Score and red flags if a suspected cover bidder is dropped or a bid price changes. Read-only: never alters live data."
+              >
+                ?
+              </span>
+            </span>
             <span className="muted" style={{ fontSize: "11px", fontWeight: 400 }}>
               Counterfactual check (read-only)
             </span>

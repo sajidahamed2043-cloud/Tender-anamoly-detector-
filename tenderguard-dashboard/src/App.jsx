@@ -16,6 +16,10 @@ import NetworkGraphView from "./components/NetworkGraphView.jsx";
 import VendorDirectory from "./components/VendorDirectory.jsx";
 import AnalyticsView from "./components/AnalyticsView.jsx";
 import UploadModal from "./components/UploadModal.jsx";
+import GuidedTour, { TOUR_STEPS } from "./components/GuidedTour.jsx";
+import RedTeamSandboxModal from "./components/RedTeamSandboxModal.jsx";
+
+const WELCOME_DISMISSED_KEY = "tenderguard_welcome_dismissed";
 
 const INITIAL_FILTERS = {
   department: "",
@@ -34,6 +38,7 @@ export default function App() {
   const [stats, setStats] = useState(null);
   const [error, setError] = useState("");
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [sandboxOpen, setSandboxOpen] = useState(false);
   const [dataVersion, setDataVersion] = useState(0);
 
   // Tender list state
@@ -73,6 +78,17 @@ export default function App() {
   // Macro analytics state
   const [analytics, setAnalytics] = useState(null);
   const [analyticsLoading, setAnalyticsLoading] = useState(false);
+
+  // Interactive Guided Walkthrough & welcome banner state
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourStep, setTourStep] = useState(0);
+  const [welcomeDismissed, setWelcomeDismissed] = useState(() => {
+    try {
+      return window.localStorage.getItem(WELCOME_DISMISSED_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
     fetchStats()
@@ -208,6 +224,35 @@ export default function App() {
     setActiveTab("tenders");
   }, []);
 
+  const applyTourStep = useCallback(
+    (idx) => {
+      const clamped = Math.max(0, Math.min(idx, TOUR_STEPS.length - 1));
+      const step = TOUR_STEPS[clamped];
+      setTourStep(clamped);
+      if (step.tab) {
+        setActiveTab(step.tab);
+      }
+      if (step.selectTopTender && !selectedTenderId && tendersPage?.items?.length > 0) {
+        setSelectedTenderId(tendersPage.items[0].tender_id);
+      }
+    },
+    [selectedTenderId, tendersPage]
+  );
+
+  const handleStartTour = useCallback(() => {
+    setTourOpen(true);
+    applyTourStep(0);
+  }, [applyTourStep]);
+
+  const handleDismissWelcome = useCallback(() => {
+    setWelcomeDismissed(true);
+    try {
+      window.localStorage.setItem(WELCOME_DISMISSED_KEY, "true");
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -248,6 +293,20 @@ export default function App() {
           </div>
           <button
             type="button"
+            className="btn"
+            onClick={() => setSandboxOpen(true)}
+          >
+            Red-Team Sandbox
+          </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={handleStartTour}
+          >
+            Start Walkthrough
+          </button>
+          <button
+            type="button"
             className="btn btn-primary"
             onClick={() => setUploadOpen(true)}
           >
@@ -256,10 +315,49 @@ export default function App() {
         </div>
       </header>
 
+      {!welcomeDismissed && !tourOpen && (
+        <div className="welcome-banner" role="region" aria-label="Welcome Guide">
+          <span>
+            <strong>New to TenderGuard?</strong> Take a 60-second interactive walkthrough
+            covering the Plain-English case stories, AI Re-Rank, What-If Simulator, Fiscal
+            Overcharge, and Temporal Ring Replay.
+          </span>
+          <div className="welcome-banner-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleStartTour}
+            >
+              Take 60-Second Tour
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={handleDismissWelcome}
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
+
+      <GuidedTour
+        open={tourOpen}
+        stepIndex={tourStep}
+        onPrev={() => applyTourStep(tourStep - 1)}
+        onNext={() => applyTourStep(tourStep + 1)}
+        onClose={() => setTourOpen(false)}
+      />
+
       <UploadModal
         open={uploadOpen}
         onClose={() => setUploadOpen(false)}
         onUploadSuccess={handleUploadSuccess}
+      />
+
+      <RedTeamSandboxModal
+        open={sandboxOpen}
+        onClose={() => setSandboxOpen(false)}
       />
 
       {error && <div className="error-banner">{error}</div>}

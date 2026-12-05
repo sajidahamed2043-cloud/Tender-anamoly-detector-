@@ -18,6 +18,7 @@ def render_tender_dossier_html(detail: dict[str, Any]) -> str:
     rule_screens = detail.get("rule_screens", [])
     anomaly = detail.get("anomaly", {})
     fiscal = detail.get("fiscal_impact") or {}
+    plain = detail.get("plain_english_summary") or {}
     review = detail.get("review") or {
         "review_status": tender.get("review_status", "Unreviewed"),
         "auditor_notes": tender.get("auditor_notes", ""),
@@ -92,6 +93,24 @@ def render_tender_dossier_html(detail: dict[str, Any]) -> str:
     overcharge_pct = float(fiscal.get("overcharge_pct", 0.0))
     baseline_ratio = float(fiscal.get("baseline_ratio", 0.0))
     baseline_scope = _esc(fiscal.get("baseline_scope") or "global")
+
+    plain_headline = _esc(plain.get("headline") or "")
+    plain_bullets = "".join(
+        f"<li>{_esc(b)}</li>" for b in (plain.get("why_flagged") or [])
+    )
+    plain_action = _esc(plain.get("recommended_action") or "")
+    plain_section_html = (
+        f"""
+    <div class="review-box" style="margin-bottom:14px; border-left-color:#0078d4; background:#eff6ff;">
+      <div class="meta-label" style="color:#005a9e;">In Plain English — Case Story</div>
+      <div style="font-size:13.5px; font-weight:700; margin-top:4px;">{plain_headline}</div>
+      <ul style="margin:6px 0 6px 18px; padding:0;">{plain_bullets}</ul>
+      <div><strong>Recommended Next Step:</strong> {plain_action}</div>
+    </div>
+"""
+        if plain_headline
+        else ""
+    )
 
     return f"""<!doctype html>
 <html lang="en">
@@ -196,7 +215,7 @@ def render_tender_dossier_html(detail: dict[str, Any]) -> str:
     <div class="disclaimer">
       <strong>Scope Disclaimer:</strong> For human audit triage only — statistical red flags and network clusters do not constitute legal proof of collusion.
     </div>
-
+{plain_section_html}
     <h2>1. Tender Metadata &amp; Risk Summary</h2>
     <div class="meta-grid">
       <div class="meta-item"><div class="meta-label">Department</div><div class="meta-val">{_esc(tender.get('department'))}</div></div>

@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { vi, describe, it, expect, beforeEach } from "vitest";
 import App from "./App.jsx";
 
@@ -127,6 +127,16 @@ const MOCK_DETAIL = {
     overcharge_pct: 9.52,
     baseline_ratio: 0.9137,
     baseline_scope: "category+district",
+  },
+  plain_english_summary: {
+    headline:
+      "High risk: 2 bids involving Suspicious Ring C0 came in 9.5% above the local competitive baseline.",
+    why_flagged: [
+      "The same pair of bidders has appeared together on an unusually high number of past tenders.",
+      "Bidders in this group appear to take turns winning contracts rather than competing independently.",
+    ],
+    recommended_action:
+      "Verify vendor ownership links in Cluster C0 and compare bid documents before awarding.",
   },
 };
 
@@ -295,6 +305,176 @@ describe("TenderGuard Dashboard", () => {
                 cover_bid_clustering: 44,
                 price_close_to_estimate: 33,
               },
+              benford_audit: {
+                all_bids: {
+                  total_bids: 3000,
+                  mad: 0.0085,
+                  chi_square: 10.2,
+                  df: 8,
+                  conformity: "Acceptable Conformity",
+                  digits: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => ({
+                    digit: d,
+                    expected_pct: Number((Math.log10(1 + 1 / d) * 100).toFixed(2)),
+                    observed_pct: Number((Math.log10(1 + 1 / d) * 100).toFixed(2)),
+                    count: 300,
+                    deviation_pct: 0,
+                  })),
+                },
+                flagged_bids: {
+                  total_bids: 900,
+                  mad: 0.0172,
+                  chi_square: 21.4,
+                  df: 8,
+                  conformity: "Nonconformity",
+                  digits: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => ({
+                    digit: d,
+                    expected_pct: Number((Math.log10(1 + 1 / d) * 100).toFixed(2)),
+                    observed_pct: Number((Math.log10(1 + 1 / d) * 100).toFixed(2)),
+                    count: 100,
+                    deviation_pct: 0,
+                  })),
+                },
+                low_risk_bids: {
+                  total_bids: 2100,
+                  mad: 0.0052,
+                  chi_square: 6.1,
+                  df: 8,
+                  conformity: "Close Conformity",
+                  digits: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => ({
+                    digit: d,
+                    expected_pct: Number((Math.log10(1 + 1 / d) * 100).toFixed(2)),
+                    observed_pct: Number((Math.log10(1 + 1 / d) * 100).toFixed(2)),
+                    count: 200,
+                    deviation_pct: 0,
+                  })),
+                },
+                round_number_audit: {
+                  divisible_by_1000: {
+                    all_pct: 2.1,
+                    flagged_pct: 4.5,
+                    low_risk_pct: 1.2,
+                    flagged_count: 40,
+                    low_risk_count: 25,
+                  },
+                  divisible_by_10000: {
+                    all_pct: 0.8,
+                    flagged_pct: 1.9,
+                    low_risk_pct: 0.3,
+                    flagged_count: 17,
+                    low_risk_count: 6,
+                  },
+                },
+                plain_english_interpretation:
+                  "Flagged tenders deviate more strongly from Benford's Law (MAD=0.0172, Nonconformity) than Low-risk tenders (MAD=0.0052, Close Conformity).",
+              },
+            }),
+        });
+      }
+      if (urlStr.includes("/sandbox/presets")) {
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              presets: [
+                {
+                  id: "clean_competitive",
+                  label: "Clean Competitive Auction",
+                  description: "Healthy staggered bids.",
+                  department: "Public Works Department",
+                  category: "roads",
+                  district: "North District",
+                  estimated_cost: 25000000,
+                  bids: [
+                    { vendor_id: "VND-0001", bid_price: 21500000 },
+                    { vendor_id: "VND-0002", bid_price: 23000000 },
+                  ],
+                },
+                {
+                  id: "ring_takeover",
+                  label: "Suspicious Ring Takeover",
+                  description: "Ring members co-bidding above estimate.",
+                  department: "Public Works Department",
+                  category: "roads",
+                  district: "North District",
+                  estimated_cost: 25000000,
+                  bids: [
+                    { vendor_id: "VND-0014", bid_price: 25125000 },
+                    { vendor_id: "VND-0026", bid_price: 25700000 },
+                  ],
+                },
+              ],
+              departments: ["Public Works Department"],
+              categories: ["roads"],
+              districts: ["North District"],
+              vendors: [
+                { vendor_id: "VND-0001", name: "Clean Co", cluster_id: 2, is_suspicious: false },
+                { vendor_id: "VND-0002", name: "Fair Co", cluster_id: 2, is_suspicious: false },
+                { vendor_id: "VND-0014", name: "Acme Infra", cluster_id: 0, is_suspicious: true },
+                { vendor_id: "VND-0026", name: "Beta Builders", cluster_id: 0, is_suspicious: true },
+              ],
+            }),
+        });
+      }
+      if (urlStr.includes("/sandbox/test-tender")) {
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              tender_id: "TND-SANDBOX",
+              department: "Public Works Department",
+              category: "roads",
+              district: "North District",
+              estimated_cost: 25000000,
+              risk_score: 79.4,
+              risk_level: "High",
+              rules_score: 72.0,
+              anomaly_score: 88.5,
+              anomaly_percentile: 98.0,
+              flags_triggered: ["repeated_bidder_pairs", "cover_bid_clustering"],
+              rule_details: [],
+              top_anomaly_drivers: "avg_bidder_cooccurrence",
+              fiscal_impact: {
+                win_price: 25125000,
+                expected_win_price: 22800000,
+                estimated_overcharge: 2325000,
+                overcharge_pct: 10.2,
+                baseline_ratio: 0.912,
+                baseline_scope: "category+district",
+              },
+              plain_english_summary: {
+                headline:
+                  "High risk: 2 bids involving Suspicious Ring C0 came in 10.2% above the local competitive baseline.",
+                why_flagged: [
+                  "The same pair of bidders has appeared together on an unusually high number of past tenders.",
+                ],
+                recommended_action:
+                  "Verify vendor ownership links in Cluster C0 and compare bid documents before awarding.",
+              },
+              layer_verdicts: {
+                rules_triggered: true,
+                ml_outlier: true,
+                suspicious_ring_members: 2,
+              },
+              bids: [
+                {
+                  vendor_id: "VND-0014",
+                  vendor_name: "Acme Infra",
+                  bid_price: 25125000,
+                  rank: 1,
+                  is_winner: true,
+                  cluster_id: 0,
+                  is_suspicious: true,
+                },
+                {
+                  vendor_id: "VND-0026",
+                  vendor_name: "Beta Builders",
+                  bid_price: 25700000,
+                  rank: 2,
+                  is_winner: false,
+                  cluster_id: 0,
+                  is_suspicious: true,
+                },
+              ],
             }),
         });
       }
@@ -372,12 +552,17 @@ describe("TenderGuard Dashboard", () => {
     });
     expect(screen.getByText("TND-0329")).toBeInTheDocument();
 
-    // Click TND-0329 -> evidence panel populates with Fiscal Impact, bids, anomaly drivers, Auditor Review & Export Case Dossier
+    // Click TND-0329 -> evidence panel populates with In Plain English card, Fiscal Impact, bids, anomaly drivers, Auditor Review & Export Case Dossier
     fireEvent.click(screen.getByText("TND-0329"));
     expect(await screen.findByText("VND-0014")).toBeInTheDocument();
+    expect(screen.getByLabelText("In Plain English Summary")).toBeInTheDocument();
+    expect(screen.getByText(/High risk: 2 bids involving Suspicious Ring C0/)).toBeInTheDocument();
+    expect(screen.getByText(/Verify vendor ownership links in Cluster C0/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Auction X-Ray Bid Spread")).toBeInTheDocument();
+    expect(screen.getByText(/Spread between lowest and highest bid is/)).toBeInTheDocument();
     expect(screen.getByText("Winning Bid")).toBeInTheDocument();
-    expect(screen.getByText("Competitive Baseline")).toBeInTheDocument();
-    expect(screen.getByText(/\+9\.5%/)).toBeInTheDocument();
+    expect(screen.getAllByText("Competitive Baseline").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText(/\+9\.5%/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/avg_bidder_cooccurrence/)).toBeInTheDocument();
     expect(screen.getByLabelText("Auditor Review Status")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Save Review/i })).toBeInTheDocument();
@@ -422,9 +607,14 @@ describe("TenderGuard Dashboard", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Vendors$/i }));
     expect(await screen.findByText("Acme Infra")).toBeInTheDocument();
 
-    // Analytics tab renders Risk Score Distribution, Department Risk Breakdown & Est. Overcharge columns
+    // Analytics tab renders Risk Score Distribution, Benford Forensic Audit, Department Risk Breakdown & Est. Overcharge columns
     fireEvent.click(screen.getByRole("button", { name: /^Analytics$/i }));
     expect(await screen.findByText("Risk Score Distribution (0–100)")).toBeInTheDocument();
+    expect(
+      screen.getByLabelText("Benford's Law & Round-Number Forensic Audit")
+    ).toBeInTheDocument();
+    expect(screen.getByText("Round-Number Pricing Audit")).toBeInTheDocument();
+    expect(screen.getByText(/Flagged tenders deviate more strongly from Benford's Law/)).toBeInTheDocument();
     expect(screen.getByText("Department Risk Breakdown")).toBeInTheDocument();
     expect(screen.getAllByText("Est. Overcharge").length).toBeGreaterThanOrEqual(3);
 
@@ -436,5 +626,42 @@ describe("TenderGuard Dashboard", () => {
     expect(await screen.findByText("Suspicious Ring Win-Rotation Timeline")).toBeInTheDocument();
     expect(screen.getByText(/Cluster C0/)).toBeInTheDocument();
     expect(screen.getByText("TND-0329")).toBeInTheDocument();
+
+    // Guided Walkthrough opens, advances steps, and closes cleanly
+    fireEvent.click(screen.getByRole("button", { name: /Start Walkthrough/i }));
+    const tourDialog = screen.getByRole("dialog", { name: /Guided Walkthrough/i });
+    expect(tourDialog).toBeInTheDocument();
+    expect(within(tourDialog).getByText("Step 1 of 7")).toBeInTheDocument();
+    fireEvent.click(within(tourDialog).getByRole("button", { name: /^Next$/i }));
+    expect(within(tourDialog).getByText("Step 2 of 7")).toBeInTheDocument();
+    expect(
+      within(tourDialog).getByText("Tenders Queue & Plain-English Story")
+    ).toBeInTheDocument();
+    fireEvent.click(within(tourDialog).getByRole("button", { name: /^Skip$/i }));
+    expect(screen.queryByRole("dialog", { name: /Guided Walkthrough/i })).not.toBeInTheDocument();
+
+    // Red-Team Sandbox opens, selects preset, runs live detection, and renders verdict + Auction X-Ray
+    fireEvent.click(screen.getByRole("button", { name: /Red-Team Sandbox/i }));
+    const sandboxDialog = await screen.findByRole("dialog", {
+      name: /Red-Team Collusion Sandbox/i,
+    });
+    const ringPresetBtn = await within(sandboxDialog).findByRole("button", {
+      name: /Suspicious Ring Takeover/i,
+    });
+    fireEvent.click(ringPresetBtn);
+    fireEvent.click(
+      within(sandboxDialog).getByRole("button", { name: /Run Live Detection/i })
+    );
+    expect(
+      await within(sandboxDialog).findByLabelText("Sandbox Detection Verdict")
+    ).toBeInTheDocument();
+    expect(within(sandboxDialog).getByText(/Triggered \(2 ring members\)/)).toBeInTheDocument();
+    expect(
+      within(sandboxDialog).getByLabelText("Auction X-Ray Bid Spread")
+    ).toBeInTheDocument();
+    fireEvent.click(within(sandboxDialog).getByRole("button", { name: /^Close$/i }));
+    expect(
+      screen.queryByRole("dialog", { name: /Red-Team Collusion Sandbox/i })
+    ).not.toBeInTheDocument();
   });
 });

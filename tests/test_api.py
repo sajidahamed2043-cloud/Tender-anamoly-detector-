@@ -744,6 +744,183 @@ class TestTenderGuardAPI(unittest.TestCase):
         self.assertNotIn("is_collusive", str(tl))
         self.assertNotIn("pattern_type", str(tl))
 
+    def test_plain_english_summary_in_detail_dossier_and_no_label_leakage(self) -> None:
+        # Check High-risk and Low-risk tenders
+        for lvl in ("High", "Low"):
+            items = self.client.get(
+                f"/tenders?risk_level={lvl}&page=1&page_size=1"
+            ).json()["items"]
+            self.assertGreater(len(items), 0)
+            tid = items[0]["tender_id"]
+
+            detail = self.client.get(f"/tenders/{tid}").json()
+            self.assertIn("plain_english_summary", detail)
+            pes = detail["plain_english_summary"]
+            self.assertIsInstance(pes["headline"], str)
+            self.assertGreater(len(pes["headline"]), 10)
+            self.assertIn(f"{lvl} risk", pes["headline"])
+            self.assertIsInstance(pes["why_flagged"], list)
+            self.assertGreaterEqual(len(pes["why_flagged"]), 1)
+            self.assertLessEqual(len(pes["why_flagged"]), 3)
+            self.assertIsInstance(pes["recommended_action"], str)
+            self.assertGreater(len(pes["recommended_action"]), 10)
+            self.assertNotIn("is_collusive", str(pes))
+            self.assertNotIn("pattern_type", str(pes))
+
+            dossier_resp = self.client.get(f"/tenders/{tid}/dossier")
+            self.assertEqual(dossier_resp.status_code, 200)
+            self.assertIn("In Plain English", dossier_resp.text)
+            self.assertIn("Recommended Next Step:", dossier_resp.text)
+            self.assertNotIn("is_collusive", dossier_resp.text)
+            self.assertNotIn("pattern_type", dossier_resp.text)
+
+    def test_benford_and_round_number_audit_in_analytics_and_no_label_leakage(
+        self,
+    ) -> None:
+        resp = self.client.get("/analytics")
+        self.assertEqual(resp.status_code, 200)
+        body = resp.json()
+        self.assertIn("benford_audit", body)
+        ba = body["benford_audit"]
+
+        valid_conformity = {
+            "Close Conformity",
+            "Acceptable Conformity",
+            "Marginally Acceptable",
+            "Nonconformity",
+        }
+        for cohort_key in ("all_bids", "flagged_bids", "low_risk_bids"):
+            self.assertIn(cohort_key, ba)
+            cohort = ba[cohort_key]
+            self.assertGreater(cohort["total_bids"], 0)
+            self.assertGreaterEqual(cohort["mad"], 0.0)
+            self.assertGreaterEqual(cohort["chi_square"], 0.0)
+            self.assertIn(cohort["conformity"], valid_conformity)
+            digits = cohort["digits"]
+            self.assertEqual([d["digit"] for d in digits], list(range(1, 10)))
+            obs_sum = sum(d["observed_pct"] for d in digits)
+            self.assertAlmostEqual(obs_sum, 100.0, delta=0.5)
+
+        rna = ba["round_number_audit"]
+        for div_key in ("divisible_by_1000", "divisible_by_10000"):
+            self.assertIn(div_key, rna)
+            self.assertGreaterEqual(rna[div_key]["flagged_pct"], 0.0)
+            self.assertGreaterEqual(rna[div_key]["low_risk_pct"], 0.0)
+
+        self.assertIsInstance(ba["plain_english_interpretation"], str)
+        self.assertGreater(len(ba["plain_english_interpretation"]), 20)
+        self.assertNotIn("is_collusive", str(ba))
+        self.assertNotIn("pattern_type", str(ba))
+
+    def test_redteam_sandbox_presets_verdicts_immutability_validation_and_no_label_leakage(
+        self,
+    ) -> None:
+        stats_before = self.client.get("/stats").json()
+
+        # 1. GET /sandbox/presets returns 4 presets with valid bid arrays
+        presets_resp = self.client.get("/sandbox/presets")
+        self.assertEqual(presets_resp.status_code, 200)
+        presets_body = presets_resp.json()
+        self.assertEqual(len(presets_body["presets"]), 4)
+        presets_by_id = {p["id"]: p for p in presets_body["presets"]}
+        for pid in (
+            "clean_competitive",
+            "cover_bidding",
+            "identical_pricing",
+            "ring_takeover",
+        ):
+            self.assertIn(pid, presets_by_id)
+            self.assertGreaterEqual(len(presets_by_id[pid]["bids"]), 2)
+        self.assertNotIn("is_collusive", str(presets_body))
+        self.assertNotIn("pattern_type", str(presets_body))
+
+        # 2. Run clean_competitive vs ring_takeover presets
+        clean_p = presets_by_id["clean_competitive"]
+        clean_resp = self.client.post(
+            "/sandbox/test-tender",
+            json={
+                "department": clean_p["department"],
+                "category": clean_p["category"],
+                "district": clean_p["district"],
+                "estimated_cost": clean_p["estimated_cost"],
+                "bids": clean_p["bids"],
+            },
+        )
+        self.assertEqual(clean_resp.status_code, 200, clean_resp.text)
+        clean_res = clean_resp.json()
+        self.assertEqual(clean_res["tender_id"], "TND-SANDBOX")
+        for key in (
+            "risk_score",
+            "risk_level",
+            "rules_score",
+            "anomaly_score",
+            "flags_triggered",
+            "rule_details",
+            "top_anomaly_drivers",
+            "fiscal_impact",
+            "plain_english_summary",
+            "layer_verdicts",
+            "bids",
+        ):
+            self.assertIn(key, clean_res)
+        self.assertNotIn("is_collusive", str(clean_res))
+        self.assertNotIn("pattern_type", str(clean_res))
+
+        ring_p = presets_by_id["ring_takeover"]
+        ring_resp = self.client.post(
+            "/sandbox/test-tender",
+            json={
+                "department": ring_p["department"],
+                "category": ring_p["category"],
+                "district": ring_p["district"],
+                "estimated_cost": ring_p["estimated_cost"],
+                "bids": ring_p["bids"],
+            },
+        )
+        self.assertEqual(ring_resp.status_code, 200, ring_resp.text)
+        ring_res = ring_resp.json()
+        self.assertGreater(ring_res["risk_score"], clean_res["risk_score"])
+        self.assertGreater(ring_res["layer_verdicts"]["suspicious_ring_members"], 0)
+        self.assertTrue(
+            ring_res["layer_verdicts"]["rules_triggered"]
+            or ring_res["layer_verdicts"]["ml_outlier"]
+        )
+        self.assertNotIn("is_collusive", str(ring_res))
+        self.assertNotIn("pattern_type", str(ring_res))
+
+        # 3. Store immutability: total_tenders unchanged & TND-SANDBOX returns 404
+        stats_after = self.client.get("/stats").json()
+        self.assertEqual(stats_after["total_tenders"], stats_before["total_tenders"])
+        self.assertEqual(self.client.get("/tenders/TND-SANDBOX").status_code, 404)
+
+        # 4. Validation: < 2 bids or non-positive price -> 422
+        bad_few = self.client.post(
+            "/sandbox/test-tender",
+            json={
+                "department": clean_p["department"],
+                "category": clean_p["category"],
+                "district": clean_p["district"],
+                "estimated_cost": clean_p["estimated_cost"],
+                "bids": [clean_p["bids"][0]],
+            },
+        )
+        self.assertEqual(bad_few.status_code, 422)
+
+        bad_price = self.client.post(
+            "/sandbox/test-tender",
+            json={
+                "department": clean_p["department"],
+                "category": clean_p["category"],
+                "district": clean_p["district"],
+                "estimated_cost": clean_p["estimated_cost"],
+                "bids": [
+                    {"vendor_id": "VND-0001", "bid_price": -100.0},
+                    {"vendor_id": "VND-0002", "bid_price": 100000.0},
+                ],
+            },
+        )
+        self.assertEqual(bad_price.status_code, 422)
+
 
 if __name__ == "__main__":
     unittest.main()

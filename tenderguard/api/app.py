@@ -15,6 +15,7 @@ import pandas as pd
 from pydantic import BaseModel, Field, model_validator
 
 from tenderguard.api.dossier import render_tender_dossier_html
+from tenderguard.api.redteam import get_sandbox_presets, run_redteam_sandbox
 from tenderguard.api.reviews import ReviewStore
 from tenderguard.api.simulator import simulate_tender_counterfactual
 from tenderguard.api.store import TenderGuardStore, validate_uploaded_dataframes
@@ -43,6 +44,19 @@ class BidModification(BaseModel):
 
 class SimulateTenderRequest(BaseModel):
     bids: list[BidModification] = Field(default_factory=list)
+
+
+class SandboxBidInput(BaseModel):
+    vendor_id: str = Field(..., min_length=1)
+    bid_price: float = Field(..., gt=0.0)
+
+
+class SandboxTestTenderRequest(BaseModel):
+    department: str = Field(..., min_length=1)
+    category: str = Field(..., min_length=1)
+    district: str = Field(..., min_length=1)
+    estimated_cost: float = Field(..., gt=0.0)
+    bids: list[SandboxBidInput] = Field(..., min_length=2)
 
 
 def create_app(
@@ -251,6 +265,19 @@ def create_app(
     def rings_timeline() -> dict[str, Any]:
         """Return chronological win-rotation timelines for every detected suspicious cluster."""
         return get_cluster_rotation_timelines(get_store())
+
+    @application.get("/sandbox/presets")
+    def sandbox_presets() -> dict[str, Any]:
+        """Return 4 data-grounded Red-Team sandbox presets and valid store metadata."""
+        return get_sandbox_presets(get_store())
+
+    @application.post("/sandbox/test-tender")
+    def sandbox_test_tender(payload: SandboxTestTenderRequest) -> dict[str, Any]:
+        """Run a synthetic test tender through the real 3-layer pipeline without mutating state."""
+        try:
+            return run_redteam_sandbox(get_store(), payload.model_dump())
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     @application.get("/stats")
     def summary_stats() -> dict[str, Any]:

@@ -109,3 +109,15 @@ export function simulateTender(tenderId, bids) {
     body: JSON.stringify({ bids }),
   });
 }
+
+export function fetchSandboxPresets() {
+  return fetchJson("/sandbox/presets");
+}
+
+export function runSandboxTender(payload) {
+  return fetchJson("/sandbox/test-tender", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}

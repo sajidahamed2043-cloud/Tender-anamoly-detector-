@@ -54,7 +54,15 @@ export default function TenderList({
             onClick={() => onFilterChange("use_feedback", !useFeedback)}
             title="Dynamically re-rank tenders using cosine similarity to Escalated & Cleared auditor reviews"
           >
-            <span>AI Re-Rank (Auditor Feedback)</span>
+            <span>
+              AI Re-Rank (Auditor Feedback){" "}
+              <span
+                className="info-dot"
+                title="Learns from your Escalated and Cleared reviews using cosine similarity across 13 bidding features to boost similar suspicious tenders and suppress benign ones."
+              >
+                ?
+              </span>
+            </span>
             {useFeedback && (
               <span className="feedback-summary-pill">
                 {fbSummary.escalated_count} Escalated · {fbSummary.cleared_count} Cleared

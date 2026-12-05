@@ -13,6 +13,8 @@ from tenderguard.anomaly_detection import (
     combine_risk_score,
     score_anomalies,
 )
+from tenderguard.api.benford import compute_benford_analysis
+from tenderguard.api.explainer import build_plain_english_summary
 from tenderguard.api.feedback_ranker import (
     compute_feedback_scores,
     summarize_feedback_reviews,
@@ -121,6 +123,7 @@ class TenderGuardStore:
         self.feature_df: pd.DataFrame = pd.DataFrame()
         self.risk_df: pd.DataFrame = pd.DataFrame()
         self.fiscal_df: pd.DataFrame = pd.DataFrame()
+        self.benford_audit: dict[str, Any] = {}
 
         self.graph: nx.Graph = nx.Graph()
         self.clusters_df: pd.DataFrame = pd.DataFrame()
@@ -214,6 +217,7 @@ class TenderGuardStore:
         self.fiscal_df = estimate_fiscal_impact(
             self.tenders_df, self.bids_df, self.risk_df
         )
+        self.benford_audit = compute_benford_analysis(self.bids_df, self.risk_df)
 
         # Module 4: Co-bidding graph, clusters, vendor profiles, node-link JSON
         self.graph = build_cobidding_graph(self.bids_df, self.vendors_df)
@@ -583,7 +587,7 @@ class TenderGuardStore:
             "baseline_scope": str(r["baseline_scope"]),
         }
 
-        return {
+        detail_payload = {
             "tender": tender_info,
             "bids": bids_list,
             "rule_screens": rule_screens_list,
@@ -591,6 +595,10 @@ class TenderGuardStore:
             "bidder_clusters": bidder_clusters,
             "fiscal_impact": fiscal_impact,
         }
+        detail_payload["plain_english_summary"] = build_plain_english_summary(
+            detail_payload
+        )
+        return detail_payload
 
     def query_vendors(
         self,
@@ -942,4 +950,5 @@ class TenderGuardStore:
             "by_district": _aggregate_by("district"),
             "score_distribution": score_distribution,
             "rule_trigger_counts": rule_trigger_counts,
+            "benford_audit": self.benford_audit,
         }
